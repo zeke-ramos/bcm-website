@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Body Count Matters</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Explore interactive calculators that help estimate pregnancy risk, STD transmission probability, fertility windows, and more.">
+
+    <!-- Bootstrap -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <!-- Google Font -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik+Moonrocks&display=swap">
+    <!-- Tippy -->
+    <link rel="stylesheet" href="https://unpkg.com/tippy.js@6/themes/light.css">
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body class="bg-dark text-light min-vh-100">
+
+    <!-- Hero Section -->
+    <header class="bg-dark text-white py-2">
+        <div class="container text-center">
+            <h1 class="display-4">Body Count Matters</h1>
+            <p class="lead">Think for yourself.</p>
+        </div>
+    </header>
+
+    <!-- Main -->
+    <main class="container">
+
+        <!-- Featured -->
+        <section class="mb-5">
+            <h2 class="text-center mb-4">Featured</h2>
+            <div class="card bg-secondary p-4 text-dark mx-auto" style="max-width: 500px;">
+                <div class="card-header">
+                    <h3 class="mb-3">Body Count Calculator</h3>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="age" class="form-label">Age</label>
+                        <input type="number" id="age" class="form-control" placeholder="Enter your age..." min="13">
+                    </div>
+                    <div class="mb-3">
+                        <label for="body-count" class="form-label">Body Count</label>
+                        <input type="number" id="body-count" class="form-control" placeholder="Enter your number...">
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <button id="btn-calculate" class="btn btn-danger w-100">Calculate</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Categories -->
+        <!-- 
+        <section>
+            <h2 class="text-center mb-4">Explore by Category</h2>
+            <div class="row g-4">
+                <div class="col-md-6 col-lg-4">
+                    <a href="/pregnancy/" class="text-decoration-none text-light">
+                        <div class="card bg-secondary p-3 h-100">
+                            <h4><i class="fas fa-baby me-2"></i>Pregnancy Risk</h4>
+                            <p>Estimate pregnancy likelihood based on real-world inputs like timing, contraception, and
+                                more.</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <a href="/std-risk/" class="text-decoration-none text-light">
+                        <div class="card bg-secondary p-3 h-100">
+                            <h4><i class="fas fa-virus me-2"></i>STD Risk</h4>
+                            <p>Simulate your risk of contracting common STDs based on exposure and protection.</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <a href="/fertility/" class="text-decoration-none text-light">
+                        <div class="card bg-secondary p-3 h-100">
+                            <h4><i class="fas fa-heartbeat me-2"></i>Fertility</h4>
+                            <p>Track ovulation timing, fertile windows, and conception chances based on cycles.</p>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </section>
+        -->
+
+        <!-- More tools section (future expansion) -->
+        <section class="mt-5">
+            <h2 class="text-center mb-4">More (Real) Calculators Coming Soon</h2>
+            <ul class="list-group list-group-flush text-light">
+                <li class="list-group-item bg-dark text-light">• Pregnancy Risk</li>
+                <li class="list-group-item bg-dark text-light">• STD Probabilities</li>
+                <li class="list-group-item bg-dark text-light">• Real-Time STD Proliferation Map</li>
+                <li class="list-group-item bg-dark text-light">• Fertility Window Estimator</li>
+                <li class="list-group-item bg-dark text-light">• Relationship Statistics</li>
+            </ul>
+        </section>
+    </main>
+
+    <!-- Modal -->
+    <div class="modal fade" id="result-modal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered text-center">
+            <div class="modal-content bg-black text-light">
+                <div class="modal-body">
+                    <h2 id="result" class="neon-text"></h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confetti Canvas -->
+    <canvas id="confetti-canvas"
+        style="position:fixed; top:0; left:0; width:100vw; height:100vh; pointer-events:none;"></canvas>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-center py-4 mt-5">
+        <small>&copy; 2025 <strong>BodyCountMatters.org</strong> — All Rights Reserved.</small>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"
+        integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/@popperjs/core@2"></script>
+    <script src="https://unpkg.com/tippy.js@6"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="js/main.js"></script>
+
+</body>
+
+</html>
