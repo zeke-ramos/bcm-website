@@ -6,132 +6,421 @@
     <title>Body Count Matters</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description"
-        content="Explore interactive calculators that help estimate pregnancy risk, STD transmission probability, fertility windows, and more.">
+        content="Adults-only educational tool showing published U.S. HSV-2 prevalence by lifetime number of sex partners.">
 
-    <!-- Bootstrap -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <!-- Google Font -->
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik+Moonrocks&display=swap">
-    <!-- Tippy -->
-    <link rel="stylesheet" href="https://unpkg.com/tippy.js@6/themes/light.css">
-    <!-- Custom Styles -->
-    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        :root {
+            --bg: #14171a;
+            --panel: #1f2429;
+            --border: #3a424a;
+            --text: #f1f3f5;
+            --muted: #b6bec6;
+            --accent: #6ea8fe;
+            --highlight: #ffc857;
+            --error: #ff9b9b;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+            line-height: 1.5;
+        }
+
+        header, main, footer {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 0 16px;
+        }
+
+        header, footer { text-align: center; }
+        header { padding-top: 24px; }
+        h1 { margin: 0; font-size: 2.2rem; }
+        h2 { margin-top: 0; font-size: 1.35rem; }
+        h3 { font-size: 1.05rem; }
+        a { color: var(--accent); }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .field { margin-bottom: 16px; }
+        label { display: block; margin-bottom: 4px; font-weight: 600; }
+
+        input {
+            width: 100%;
+            padding: 10px 12px;
+            font: inherit;
+            color: var(--text);
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+
+        input[aria-invalid="true"] { border-color: var(--error); }
+        .hint { color: var(--muted); font-size: 0.9rem; margin: 4px 0 0; }
+        .error { color: var(--error); font-size: 0.9rem; margin: 4px 0 0; min-height: 1.35em; }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            font: inherit;
+            font-weight: 600;
+            color: #08111f;
+            background: var(--accent);
+            border: 0;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        :focus-visible { outline: 3px solid var(--highlight); outline-offset: 2px; }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+        }
+
+        .stat {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+        }
+
+        .stat-label { color: var(--muted); font-size: 0.85rem; margin: 0; }
+        .stat-value { font-size: 1.4rem; font-weight: 700; margin: 4px 0; }
+        .stat-note { color: var(--muted); font-size: 0.85rem; margin: 0; }
+
+        .chart-box { position: relative; height: 300px; margin-top: 8px; }
+
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }
+        tr.selected { background: rgba(255, 200, 87, 0.15); }
+
+        footer { color: var(--muted); font-size: 0.85rem; padding-top: 12px; padding-bottom: 32px; }
+
+        [hidden] { display: none !important; }
+    </style>
 </head>
 
-<body class="bg-dark text-light min-vh-100">
+<body>
 
-    <!-- Hero Section -->
-    <header class="bg-dark text-white py-2">
-        <div class="container text-center">
-            <h1 class="display-4">Body Count Matters</h1>
-            <p class="lead">Think for yourself.</p>
-        </div>
+    <header>
+        <h1>Body Count Matters</h1>
+        <p>Think for yourself.</p>
     </header>
 
-    <!-- Main -->
-    <main class="container">
+    <main>
 
-        <!-- Featured -->
-        <section class="mb-5">
-            <h2 class="text-center mb-4">Featured</h2>
-            <div class="card bg-secondary p-4 text-dark mx-auto" style="max-width: 500px;">
-                <div class="card-header">
-                    <h3 class="mb-3">Body Count Calculator</h3>
+        <section class="card" aria-labelledby="form-title">
+            <h2 id="form-title">Partner Count and HSV-2 Prevalence</h2>
+            <p class="hint">For adults aged 18 to 99. Compare your answers with published U.S. survey figures for
+                herpes simplex virus type 2 (HSV-2), a common cause of genital herpes. This page does not send or
+                save what you type.</p>
+
+            <form id="risk-form" novalidate>
+                <div class="field">
+                    <label for="age">Age</label>
+                    <input type="number" id="age" min="18" max="99" step="1" inputmode="numeric" required
+                        aria-describedby="age-error">
+                    <p class="error" id="age-error" role="alert"></p>
                 </div>
-                <div class="card-body">
-                    <div class="mb-3">
-                        <label for="age" class="form-label">Age</label>
-                        <input type="number" id="age" class="form-control" placeholder="Enter your age..." min="13">
-                    </div>
-                    <div class="mb-3">
-                        <label for="body-count" class="form-label">Body Count</label>
-                        <input type="number" id="body-count" class="form-control" placeholder="Enter your number...">
-                    </div>
+                <div class="field">
+                    <label for="partners">Lifetime number of sex partners</label>
+                    <input type="number" id="partners" min="0" step="1" inputmode="numeric" required
+                        aria-describedby="partners-hint partners-error">
+                    <p class="hint" id="partners-hint">A whole number, 0 or higher.</p>
+                    <p class="error" id="partners-error" role="alert"></p>
                 </div>
-                <div class="card-footer">
-                    <button id="btn-calculate" class="btn btn-danger w-100">Calculate</button>
-                </div>
-            </div>
+                <button type="submit">Show results</button>
+            </form>
+            <noscript>
+                <p class="error">Please enable JavaScript to use this tool.</p>
+            </noscript>
         </section>
 
-        <!-- Categories -->
-        <!-- 
-        <section>
-            <h2 class="text-center mb-4">Explore by Category</h2>
-            <div class="row g-4">
-                <div class="col-md-6 col-lg-4">
-                    <a href="/pregnancy/" class="text-decoration-none text-light">
-                        <div class="card bg-secondary p-3 h-100">
-                            <h4><i class="fas fa-baby me-2"></i>Pregnancy Risk</h4>
-                            <p>Estimate pregnancy likelihood based on real-world inputs like timing, contraception, and
-                                more.</p>
-                        </div>
-                    </a>
+        <section class="card" id="results" aria-labelledby="results-title" tabindex="-1" hidden>
+            <h2 id="results-title">Your comparison</h2>
+
+            <div class="stats">
+                <div class="stat">
+                    <p class="stat-label">Prevalence tier</p>
+                    <p class="stat-value" id="tier"></p>
+                    <p class="stat-note" id="tier-note"></p>
                 </div>
-                <div class="col-md-6 col-lg-4">
-                    <a href="/std-risk/" class="text-decoration-none text-light">
-                        <div class="card bg-secondary p-3 h-100">
-                            <h4><i class="fas fa-virus me-2"></i>STD Risk</h4>
-                            <p>Simulate your risk of contracting common STDs based on exposure and protection.</p>
-                        </div>
-                    </a>
+                <div class="stat">
+                    <p class="stat-label">HSV-2 prevalence, your partner range</p>
+                    <p class="stat-value" id="partner-value"></p>
+                    <p class="stat-note" id="partner-note"></p>
                 </div>
-                <div class="col-md-6 col-lg-4">
-                    <a href="/fertility/" class="text-decoration-none text-light">
-                        <div class="card bg-secondary p-3 h-100">
-                            <h4><i class="fas fa-heartbeat me-2"></i>Fertility</h4>
-                            <p>Track ovulation timing, fertile windows, and conception chances based on cycles.</p>
-                        </div>
-                    </a>
+                <div class="stat">
+                    <p class="stat-label">HSV-2 prevalence, your age group</p>
+                    <p class="stat-value" id="age-value"></p>
+                    <p class="stat-note" id="age-note"></p>
                 </div>
             </div>
-        </section>
-        -->
 
-        <!-- More tools section (future expansion) -->
-        <section class="mt-5">
-            <h2 class="text-center mb-4">More (Real) Calculators Coming Soon</h2>
-            <ul class="list-group list-group-flush text-light">
-                <li class="list-group-item bg-dark text-light">• Pregnancy Risk</li>
-                <li class="list-group-item bg-dark text-light">• STD Probabilities</li>
-                <li class="list-group-item bg-dark text-light">• Real-Time STD Proliferation Map</li>
-                <li class="list-group-item bg-dark text-light">• Fertility Window Estimator</li>
-                <li class="list-group-item bg-dark text-light">• Relationship Statistics</li>
+            <h3>Prevalence by lifetime number of sex partners</h3>
+            <p class="hint">U.S., ages 14 to 49 combined, 2005 to 2008.</p>
+            <div class="chart-box" id="chart-box">
+                <canvas id="prevalence-chart" role="img"
+                    aria-label="Bar chart of HSV-2 prevalence by partner range. The same figures are in the table below."></canvas>
+            </div>
+            <p class="error" id="chart-error" hidden>The chart could not load. The figures are in the table below.</p>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Partners</th>
+                            <th scope="col">Everyone (95% CI)</th>
+                            <th scope="col">Women</th>
+                            <th scope="col">Men</th>
+                        </tr>
+                    </thead>
+                    <tbody id="data-rows"></tbody>
+                </table>
+            </div>
+            <p class="hint">* Less reliable estimate (relative standard error above 30%).</p>
+        </section>
+
+        <section class="card" aria-labelledby="method-title">
+            <h2 id="method-title">How to read this</h2>
+            <ul>
+                <li>Prevalence is the share of a surveyed group whose blood tests showed HSV-2 antibodies. It is
+                    <strong>not your personal probability of infection</strong> and not a diagnosis.</li>
+                <li>It covers one infection only. It says nothing about other sexually transmitted infections or
+                    pregnancy.</li>
+                <li>It does not account for condom use, partners' infection status, sex, or other factors.</li>
+                <li>The data are from 2005 to 2008 and may not reflect current rates.</li>
+                <li>The "Lower", "Middle" and "Higher" tiers are this site's grouping of the partner ranges, not an
+                    official CDC classification.</li>
+                <li>For advice about your own health or testing, talk to a healthcare provider.</li>
+            </ul>
+            <p class="hint">Source: Centers for Disease Control and Prevention,
+                <a href="https://www.cdc.gov/mmwr/preview/mmwrhtml/mm5915a3.htm" target="_blank"
+                    rel="noopener noreferrer">Seroprevalence of Herpes Simplex Virus Type 2 Among Persons Aged
+                    14&ndash;49 Years, United States, 2005&ndash;2008</a>, MMWR, April 23, 2010 (National Health and
+                Nutrition Examination Survey). This site is not affiliated with or endorsed by the CDC.</p>
+        </section>
+
+        <section class="card" aria-labelledby="soon-title">
+            <h2 id="soon-title">More calculators coming soon</h2>
+            <ul>
+                <li>Pregnancy Risk</li>
+                <li>STD Probabilities</li>
+                <li>STD Trends Map</li>
+                <li>Fertility Window Estimator</li>
+                <li>Relationship Statistics</li>
             </ul>
         </section>
     </main>
 
-    <!-- Modal -->
-    <div class="modal fade" id="result-modal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-lg modal-dialog-centered text-center">
-            <div class="modal-content bg-black text-light">
-                <div class="modal-body">
-                    <h2 id="result" class="neon-text"></h2>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Confetti Canvas -->
-    <canvas id="confetti-canvas"
-        style="position:fixed; top:0; left:0; width:100vw; height:100vh; pointer-events:none;"></canvas>
-
-    <!-- Footer -->
-    <footer class="bg-dark text-center py-4 mt-5">
-        <small>&copy; 2025 <strong>BodyCountMatters.org</strong> — All Rights Reserved.</small>
+    <footer>
+        &copy; 2026 <strong>BodyCountMatters.org</strong>. All Rights Reserved.
     </footer>
 
-    <!-- Scripts -->
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"
-        integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://unpkg.com/@popperjs/core@2"></script>
-    <script src="https://unpkg.com/tippy.js@6"></script>
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-    <script src="js/main.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+    <script>
+        (function () {
+            "use strict";
+
+            const MIN_AGE = 18;
+            const MAX_AGE = 99;
+
+            // CDC MMWR, April 23, 2010 (NHANES 2005-2008, ages 14-49). Values are percentages.
+            // The source table excludes people who reported never having had sex.
+            const PARTNER_BANDS = [
+                { label: "1", min: 1, max: 1, tier: "Lower", all: 3.9, ci: "2.5–6.3", women: "5.4%", men: "1.7%*" },
+                { label: "2–4", min: 2, max: 4, tier: "Middle", all: 14.0, ci: "12.1–16.2", women: "18.8%", men: "7.3%" },
+                { label: "5–9", min: 5, max: 9, tier: "Middle", all: 16.3, ci: "13.4–19.6", women: "21.8%", men: "10.1%" },
+                { label: "10+", min: 10, max: Infinity, tier: "Higher", all: 26.7, ci: "23.2–30.4", women: "37.1%", men: "19.1%" }
+            ];
+
+            // The youngest published group is 14-19; only adults can use this page.
+            const AGE_BANDS = [
+                { label: "14–19", min: 14, max: 19, all: 1.4, ci: "1.0–2.0" },
+                { label: "20–29", min: 20, max: 29, all: 10.5, ci: "9.0–12.3" },
+                { label: "30–39", min: 30, max: 39, all: 19.6, ci: "16.7–22.9" },
+                { label: "40–49", min: 40, max: 49, all: 26.1, ci: "22.7–29.7" }
+            ];
+
+            const OVERALL = 16.2;
+            const SURVEY_MAX_AGE = 49;
+            const BAR_COLOR = "#6ea8fe";
+            const HIGHLIGHT_COLOR = "#ffc857";
+
+            const form = document.getElementById("risk-form");
+            const results = document.getElementById("results");
+            const ageInput = document.getElementById("age");
+            const partnersInput = document.getElementById("partners");
+            let chart = null;
+
+            function setText(id, text) {
+                document.getElementById(id).textContent = text;
+            }
+
+            // Returns the whole number entered, or null after showing an error message.
+            function readWholeNumber(input, min, max, message) {
+                const raw = input.value.trim();
+                const value = Number(raw);
+                const valid = /^\d+$/.test(raw) && value >= min && value <= max;
+
+                input.setAttribute("aria-invalid", String(!valid));
+                setText(input.id + "-error", valid ? "" : message);
+
+                return valid ? value : null;
+            }
+
+            function findBand(bands, value) {
+                return bands.find(function (band) {
+                    return value >= band.min && value <= band.max;
+                });
+            }
+
+            function showStats(age, partners) {
+                const covered = age <= SURVEY_MAX_AGE;
+                const partnerBand = covered ? findBand(PARTNER_BANDS, partners) : undefined;
+                const ageBand = covered ? findBand(AGE_BANDS, age) : undefined;
+
+                if (partnerBand) {
+                    setText("tier", partnerBand.tier);
+                    setText("tier-note", "Compared with " + OVERALL + "% for all people aged 14–49 in the survey.");
+                    setText("partner-value", partnerBand.all.toFixed(1) + "%");
+                    setText("partner-note", "Partners: " + partnerBand.label + ". 95% CI " + partnerBand.ci + "%.");
+                } else {
+                    const reason = covered
+                        ? "The source table has no figure for people who have never had sex."
+                        : "The source survey did not cover people over 49.";
+                    setText("tier", "Not available");
+                    setText("tier-note", reason);
+                    setText("partner-value", "No data");
+                    setText("partner-note", reason);
+                }
+
+                if (ageBand) {
+                    setText("age-value", ageBand.all.toFixed(1) + "%");
+                    setText("age-note", "Ages " + ageBand.label + ", any partner count. 95% CI " + ageBand.ci + "%.");
+                } else {
+                    setText("age-value", "No data");
+                    setText("age-note", "The source survey did not cover people over 49.");
+                }
+
+                return partnerBand;
+            }
+
+            function showTable(selected) {
+                const body = document.getElementById("data-rows");
+                body.replaceChildren();
+
+                PARTNER_BANDS.forEach(function (band) {
+                    const row = body.insertRow();
+                    const isSelected = band === selected;
+                    row.classList.toggle("selected", isSelected);
+
+                    [
+                        band.label + (isSelected ? " (your range)" : ""),
+                        band.all.toFixed(1) + "% (" + band.ci + ")",
+                        band.women,
+                        band.men
+                    ].forEach(function (text) {
+                        row.insertCell().textContent = text;
+                    });
+                });
+            }
+
+            function showChart(selected) {
+                if (typeof Chart === "undefined") {
+                    document.getElementById("chart-box").hidden = true;
+                    document.getElementById("chart-error").hidden = false;
+                    return;
+                }
+
+                if (chart) chart.destroy();
+
+                chart = new Chart(document.getElementById("prevalence-chart"), {
+                    type: "bar",
+                    data: {
+                        labels: PARTNER_BANDS.map(function (band) {
+                            return band === selected ? [band.label, "(your range)"] : band.label;
+                        }),
+                        datasets: [{
+                            label: "HSV-2 prevalence (%)",
+                            data: PARTNER_BANDS.map(function (band) { return band.all; }),
+                            backgroundColor: PARTNER_BANDS.map(function (band) {
+                                return band === selected ? HIGHLIGHT_COLOR : BAR_COLOR;
+                            }),
+                            borderRadius: 4
+                        }]
+                    },
+                    options: {
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    label: function (item) {
+                                        const band = PARTNER_BANDS[item.dataIndex];
+                                        return band.all.toFixed(1) + "% (95% CI " + band.ci + "%)";
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                title: { display: true, text: "Lifetime sex partners", color: "#b6bec6" },
+                                ticks: { color: "#f1f3f5" },
+                                grid: { display: false }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                suggestedMax: 30,
+                                title: { display: true, text: "Prevalence (%)", color: "#b6bec6" },
+                                ticks: { color: "#b6bec6" },
+                                grid: { color: "#3a424a" }
+                            }
+                        }
+                    }
+                });
+            }
+
+            form.addEventListener("submit", function (event) {
+                event.preventDefault();
+
+                const age = readWholeNumber(ageInput, MIN_AGE, MAX_AGE,
+                    "Enter a whole-number age from 18 to 99. This tool is for adults only.");
+                const partners = readWholeNumber(partnersInput, 0, Infinity,
+                    "Enter a whole number of 0 or higher.");
+
+                if (age === null || partners === null) {
+                    results.hidden = true;
+                    (age === null ? ageInput : partnersInput).focus();
+                    return;
+                }
+
+                results.hidden = false;
+                const selected = showStats(age, partners);
+                showTable(selected);
+                showChart(selected);
+                results.focus();
+            });
+
+            // Hide earlier results as soon as an answer changes.
+            form.addEventListener("input", function (event) {
+                results.hidden = true;
+                event.target.removeAttribute("aria-invalid");
+                setText(event.target.id + "-error", "");
+            });
+        })();
+    </script>
 
 </body>
 
