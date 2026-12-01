@@ -6,19 +6,20 @@ on:
 
 jobs:
   web-deploy:
-    name: 🎉 Deploy
+    name: Deploy
     runs-on: ubuntu-latest
     steps:
-    - name: 🚚 Get latest code
+    - name: Get latest code
       uses: actions/checkout@v4
 
-    - name: 📂 Sync files via FTPS
+    - name: Sync files via FTPS
       uses: SamKirkland/FTP-Deploy-Action@v4.3.5
       with:
+        max-connections: 2
         server: ${{ secrets.FTP_SERVER }}
         username: ${{ secrets.FTP_USERNAME }}
         password: ${{ secrets.FTP_PASSWORD }}
-        protocol: ftp
+        protocol: ftps
         port: 21
         local-dir: ./
         server-dir: /public_html/
