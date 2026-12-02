@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demographics | Body Count Matters</title>
+    <meta name="description"
+        content="How reported partner counts vary by age, sex and cohort in national surveys. In development.">
+    <meta name="theme-color" content="#0e1317">
+    <link rel="stylesheet" href="../css/styles.css">
+    <script defer src="../js/app.js"></script>
+</head>
+
+<body data-page="demographics">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+        <div class="container nav">
+            <a class="brand" href="../index.html">
+                <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#161d23" stroke="#2c3841"/><path d="M7 22l6-6 4 4 8-10" fill="none" stroke="#4fc3d9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Body Count Matters
+            </a>
+            <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+            <ul class="nav-links" id="nav-links">
+                <li><a href="../index.html">Home</a></li>
+                <li><a href="../index.html#sim">Simulation</a></li>
+                <li><a href="prevalence.html">Prevalence</a></li>
+                <li><a href="psychology.html">Psychology</a></li>
+                <li><a href="demographics.html">Demographics</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <main id="main">
+        <section class="section">
+            <div class="container stack">
+                <div class="section-head">
+                    <p class="eyebrow">Demographics <span class="badge badge-warn">In development</span></p>
+                    <h1>Partner counts across demographics</h1>
+                    <p class="lead">How self-reported lifetime partner counts vary by age, sex and birth cohort, using
+                        national surveys. No figures are shown until they have been checked against the source tables.</p>
+                </div>
+
+                <div class="callout callout-warn">
+                    <p><strong>Why the wait?</strong> Partner-count statistics are easy to misquote. Surveys differ in
+                        how they ask, who they sample and which kinds of partners they count, and men and women often
+                        report different averages. A number without that context misleads, so this page publishes
+                        none until the context is attached.</p>
+                </div>
+
+                <div class="card">
+                    <h2>Planned data sources</h2>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th scope="col">Source</th><th scope="col">Publisher</th><th scope="col">Why it is useful</th><th scope="col">Status</th></tr></thead>
+                            <tbody>
+                                <tr><td>National Survey of Family Growth (NSFG)</td><td>CDC, National Center for Health Statistics</td><td>Nationally representative U.S. survey with questions on sexual behavior and partners.</td><td><span class="badge badge-warn">To be added</span></td></tr>
+                                <tr><td>General Social Survey (GSS)</td><td>NORC at the University of Chicago</td><td>Long-running U.S. survey that supports comparisons across years and cohorts.</td><td><span class="badge badge-warn">To be added</span></td></tr>
+                                <tr><td>NHANES</td><td>CDC, National Center for Health Statistics</td><td>Already used on the <a href="prevalence.html">Prevalence</a> page for infection data.</td><td><span class="badge badge-ok">In use</span></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="small muted">Each source's current questionnaire, sample and wording will be checked
+                        before any figure is entered in <code>js/data.js</code>.</p>
+                </div>
+
+                <div class="card">
+                    <h2>What each breakdown will include</h2>
+                    <ul>
+                        <li><strong>Age group and birth cohort:</strong> because older and younger people have had
+                            different lengths of time to accumulate partners and lived in different eras.</li>
+                        <li><strong>Sex:</strong> shown separately, with a note on why reported averages differ
+                            between men and women in surveys.</li>
+                        <li><strong>Median as well as mean:</strong> a few very high reports pull averages up.</li>
+                        <li><strong>Uncertainty:</strong> confidence intervals, sample sizes and the survey year.</li>
+                        <li><strong>What counts as a partner:</strong> exactly as the survey defined it.</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h2>Table preview</h2>
+                    <p class="muted">This is the layout that sourced data will fill. It is empty on purpose.</p>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th scope="col">Group</th><th scope="col">Median partners</th><th scope="col">95% CI</th><th scope="col">Sample size</th><th scope="col">Survey, year</th></tr></thead>
+                            <tbody><tr><td colspan="5" class="muted">No data published yet.</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <ul class="footer-links">
+                <li><a href="../index.html">Home</a></li>
+                <li><a href="prevalence.html">Prevalence</a></li>
+                <li><a href="psychology.html">Psychology</a></li>
+                <li><a href="demographics.html">Demographics</a></li>
+                <li><a href="../privacy.html">Privacy Policy</a></li>
+            </ul>
+            <p class="disclaimer"><strong>Educational use only.</strong> Nothing on this site is medical, health,
+                legal or relationship advice. Adults 18+ only.</p>
+            <p>&copy; <span data-year>2026</span> BodyCountMatters.org. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+
+</html>

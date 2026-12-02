@@ -3,425 +3,289 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Body Count Matters</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Body Count Matters | Data, not dogma</title>
     <meta name="description"
-        content="Adults-only educational tool showing published U.S. HSV-2 prevalence by lifetime number of sex partners.">
-
-    <style>
-        :root {
-            --bg: #14171a;
-            --panel: #1f2429;
-            --border: #3a424a;
-            --text: #f1f3f5;
-            --muted: #b6bec6;
-            --accent: #6ea8fe;
-            --highlight: #ffc857;
-            --error: #ff9b9b;
-        }
-
-        * { box-sizing: border-box; }
-
-        body {
-            margin: 0;
-            background: var(--bg);
-            color: var(--text);
-            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-            line-height: 1.5;
-        }
-
-        header, main, footer {
-            max-width: 720px;
-            margin: 0 auto;
-            padding: 0 16px;
-        }
-
-        header, footer { text-align: center; }
-        header { padding-top: 24px; }
-        h1 { margin: 0; font-size: 2.2rem; }
-        h2 { margin-top: 0; font-size: 1.35rem; }
-        h3 { font-size: 1.05rem; }
-        a { color: var(--accent); }
-
-        .card {
-            background: var(--panel);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 20px;
-            margin-bottom: 20px;
-        }
-
-        .field { margin-bottom: 16px; }
-        label { display: block; margin-bottom: 4px; font-weight: 600; }
-
-        input {
-            width: 100%;
-            padding: 10px 12px;
-            font: inherit;
-            color: var(--text);
-            background: var(--bg);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-        }
-
-        input[aria-invalid="true"] { border-color: var(--error); }
-        .hint { color: var(--muted); font-size: 0.9rem; margin: 4px 0 0; }
-        .error { color: var(--error); font-size: 0.9rem; margin: 4px 0 0; min-height: 1.35em; }
-
-        button {
-            width: 100%;
-            padding: 12px;
-            font: inherit;
-            font-weight: 600;
-            color: #08111f;
-            background: var(--accent);
-            border: 0;
-            border-radius: 8px;
-            cursor: pointer;
-        }
-
-        :focus-visible { outline: 3px solid var(--highlight); outline-offset: 2px; }
-
-        .stats {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 12px;
-        }
-
-        .stat {
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 12px;
-        }
-
-        .stat-label { color: var(--muted); font-size: 0.85rem; margin: 0; }
-        .stat-value { font-size: 1.4rem; font-weight: 700; margin: 4px 0; }
-        .stat-note { color: var(--muted); font-size: 0.85rem; margin: 0; }
-
-        .chart-box { position: relative; height: 300px; margin-top: 8px; }
-
-        .table-wrap { overflow-x: auto; }
-        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-        th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }
-        tr.selected { background: rgba(255, 200, 87, 0.15); }
-
-        footer { color: var(--muted); font-size: 0.85rem; padding-top: 12px; padding-bottom: 32px; }
-
-        [hidden] { display: none !important; }
-    </style>
+        content="An adults-only, data-driven exploration of how partner counts do and do not relate to health, relationships and society, with an interactive evolutionary-game simulation.">
+    <meta property="og:title" content="Body Count Matters: data, not dogma">
+    <meta property="og:description"
+        content="Run an interactive mating-strategies simulation and explore published statistics on partner counts and health.">
+    <meta property="og:type" content="website">
+    <meta name="theme-color" content="#0e1317">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e1317'/%3E%3Cpath d='M7 22l6-6 4 4 8-10' fill='none' stroke='%234fc3d9' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="css/styles.css">
+    <script defer src="js/charts.js"></script>
+    <script defer src="js/data.js"></script>
+    <script defer src="js/sim-engine.js"></script>
+    <script defer src="js/app.js"></script>
+    <!-- sim-ui.js must come after app.js (it registers a page module with BCM) -->
+    <script defer src="js/sim-ui.js"></script>
 </head>
 
-<body>
+<body data-page="home">
+    <a class="skip-link" href="#main">Skip to content</a>
 
-    <header>
-        <h1>Body Count Matters</h1>
-        <p>Think for yourself.</p>
+    <header class="site-header">
+        <div class="container nav">
+            <a class="brand" href="index.html">
+                <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#161d23" stroke="#2c3841"/><path d="M7 22l6-6 4 4 8-10" fill="none" stroke="#4fc3d9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Body Count Matters
+            </a>
+            <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+            <ul class="nav-links" id="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="index.html#sim">Simulation</a></li>
+                <li><a href="pages/prevalence.html">Prevalence</a></li>
+                <li><a href="pages/psychology.html">Psychology</a></li>
+                <li><a href="pages/demographics.html">Demographics</a></li>
+            </ul>
+        </div>
     </header>
 
-    <main>
+    <main id="main">
 
-        <section class="card" aria-labelledby="form-title">
-            <h2 id="form-title">Partner Count and HSV-2 Prevalence</h2>
-            <p class="hint">For adults aged 18 to 99. Compare your answers with published U.S. survey figures for
-                herpes simplex virus type 2 (HSV-2), a common cause of genital herpes. This page does not send or
-                save what you type.</p>
-
-            <form id="risk-form" novalidate>
-                <div class="field">
-                    <label for="age">Age</label>
-                    <input type="number" id="age" min="18" max="99" step="1" inputmode="numeric" required
-                        aria-describedby="age-error">
-                    <p class="error" id="age-error" role="alert"></p>
-                </div>
-                <div class="field">
-                    <label for="partners">Lifetime number of sex partners</label>
-                    <input type="number" id="partners" min="0" step="1" inputmode="numeric" required
-                        aria-describedby="partners-hint partners-error">
-                    <p class="hint" id="partners-hint">A whole number, 0 or higher.</p>
-                    <p class="error" id="partners-error" role="alert"></p>
-                </div>
-                <button type="submit">Show results</button>
-            </form>
-            <noscript>
-                <p class="error">Please enable JavaScript to use this tool.</p>
-            </noscript>
-        </section>
-
-        <section class="card" id="results" aria-labelledby="results-title" tabindex="-1" hidden>
-            <h2 id="results-title">Your comparison</h2>
-
-            <div class="stats">
-                <div class="stat">
-                    <p class="stat-label">Prevalence tier</p>
-                    <p class="stat-value" id="tier"></p>
-                    <p class="stat-note" id="tier-note"></p>
-                </div>
-                <div class="stat">
-                    <p class="stat-label">HSV-2 prevalence, your partner range</p>
-                    <p class="stat-value" id="partner-value"></p>
-                    <p class="stat-note" id="partner-note"></p>
-                </div>
-                <div class="stat">
-                    <p class="stat-label">HSV-2 prevalence, your age group</p>
-                    <p class="stat-value" id="age-value"></p>
-                    <p class="stat-note" id="age-note"></p>
+        <section class="hero">
+            <div class="container">
+                <p class="eyebrow">Data, not dogma</p>
+                <h1>How much do partner counts actually matter?</h1>
+                <p class="lead">An objective, adults-only look at where partner history changes the numbers (like
+                    infection exposure), where it barely does, and what evolutionary game theory says about the
+                    trade-offs. No sermons. Change the assumptions and see what follows.</p>
+                <div class="actions">
+                    <a class="btn" href="#sim">Run the simulation</a>
+                    <a class="btn btn-secondary" href="#explore">Browse the data</a>
                 </div>
             </div>
+        </section>
 
-            <h3>Prevalence by lifetime number of sex partners</h3>
-            <p class="hint">U.S., ages 14 to 49 combined, 2005 to 2008.</p>
-            <div class="chart-box" id="chart-box">
-                <canvas id="prevalence-chart" role="img"
-                    aria-label="Bar chart of HSV-2 prevalence by partner range. The same figures are in the table below."></canvas>
+        <!-- ================= Simulation ================= -->
+        <section class="section" id="sim" aria-labelledby="sim-title">
+            <div class="container">
+                <div class="section-head">
+                    <p class="eyebrow">Interactive</p>
+                    <h2 id="sim-title">Mating strategies automaton</h2>
+                    <p class="muted">Agents on a wrap-around grid follow one of two inherited strategies. Bonders
+                        form long-term, investing pairs. High-turnover agents seek many short-term contacts. An
+                        infection spreads through contacts and affects fertility and survival. Watch which strategy
+                        earns more surviving offspring as you change the rules.</p>
+                </div>
+
+                <div class="callout callout-warn">
+                    <p><strong>A toy model, not a prediction.</strong> Every outcome here follows from the
+                        parameters you set. The defaults were chosen so that both strategies and the infection
+                        persist long enough to watch. They are <strong>not</strong> measurements of real people.</p>
+                </div>
+
+                <noscript>
+                    <p class="callout callout-warn">The simulation needs JavaScript. Everything runs locally in your
+                        browser, and nothing is sent anywhere.</p>
+                </noscript>
+
+                <div class="sim">
+                    <aside class="sim-controls" aria-label="Simulation parameters">
+                        <h3>Parameters</h3>
+                        <div id="sim-controls"></div>
+                    </aside>
+
+                    <div class="sim-main">
+                        <div class="sim-toolbar">
+                            <button class="btn" type="button" id="sim-play" aria-pressed="true">Pause</button>
+                            <button class="btn btn-secondary" type="button" id="sim-step">Step</button>
+                            <button class="btn btn-secondary" type="button" id="sim-reset">Reset</button>
+                            <button class="btn btn-secondary" type="button" id="sim-newseed">New random world</button>
+                            <select id="sim-preset" aria-label="Scenario"></select>
+                            <button class="btn btn-secondary" type="button" id="sim-share">Copy share link</button>
+                        </div>
+
+                        <div class="sim-toolbar">
+                            <div class="tool-group">
+                                <label for="sim-speed" class="small muted">Speed</label>
+                                <input type="range" id="sim-speed" min="2" max="240" step="2" value="30" style="width:140px">
+                                <span class="control-value" id="sim-speed-out" aria-live="off"></span>
+                            </div>
+                            <div class="tool-group">
+                                <label for="sim-seed" class="small muted">Seed</label>
+                                <input type="number" id="sim-seed" min="0" step="1" style="width:130px;min-height:40px">
+                            </div>
+                            <div class="tool-group">
+                                <label for="sim-tool" class="small muted">Click on grid</label>
+                                <select id="sim-tool" style="min-height:40px">
+                                    <option value="infect">Infect an agent</option>
+                                    <option value="bonders">Convert nearby to bonders</option>
+                                    <option value="seekers">Convert nearby to high-turnover</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="sim-canvas-wrap">
+                            <canvas id="sim-canvas" width="600" height="600" role="img"
+                                aria-label="Grid of agents. Blue squares are bonders, orange squares are high-turnover agents, red centres mark infection. Summary statistics and charts appear below."></canvas>
+                        </div>
+                        <ul class="legend" aria-label="Legend">
+                            <li><span class="swatch swatch-bonder"></span> Bonder</li>
+                            <li><span class="swatch swatch-seeker"></span> High-turnover</li>
+                            <li><span class="swatch swatch-infected"></span> Infected (centre dot)</li>
+                            <li>Smaller square = not yet adult</li>
+                        </ul>
+                        <p id="sim-status" class="hint" role="status"></p>
+
+                        <div class="stats" id="sim-stats" aria-label="Current statistics"></div>
+
+                        <div class="chart-grid">
+                            <div class="chart-card"><h4>Population by strategy</h4><canvas id="chart-pop" role="img" aria-label="Line chart of population by strategy over time"></canvas></div>
+                            <div class="chart-card"><h4>Strategy fitness (offspring credit per agent, smoothed)</h4><canvas id="chart-fit" role="img" aria-label="Line chart of offspring credit per agent for each strategy"></canvas></div>
+                            <div class="chart-card"><h4>Infection prevalence</h4><canvas id="chart-sti" role="img" aria-label="Line chart of infection prevalence overall and by strategy"></canvas></div>
+                        </div>
+
+                        <details style="margin-top:16px">
+                            <summary>How the model works, and what it leaves out</summary>
+                            <div class="details-body stack">
+                                <p><strong>Each tick:</strong> adults move, look for partners within a small radius,
+                                    and have contacts. Bonders pair with other unpaired adults, and may be fooled by
+                                    a high-turnover suitor unless they screen well. High-turnover agents make several
+                                    contact attempts per tick, including toward bonded agents who sometimes accept.
+                                    Each contact can transmit infection and can cause conception.</p>
+                                <p><strong>Costs and benefits:</strong> children cost energy. If the mother has a
+                                    bonded, investing partner they share the cost and the child is more likely to
+                                    survive. Otherwise the mother pays alone. Crowding limits growth, and infection
+                                    can lower fertility and survival.</p>
+                                <p><strong>Fitness</strong> here means surviving children credited to each strategy's
+                                    agents, per agent, per tick. When the two lines meet, neither strategy is gaining
+                                    on the other.</p>
+                                <p><strong>Left out:</strong> culture, choice beyond screening, age-mixed pairing,
+                                    sex-specific strategies, treatment, immunity, same-sex relationships, and nearly
+                                    everything that makes real relationships what they are. Results are about the
+                                    model's assumptions, not about any person or group.</p>
+                                <p class="small muted">The engine is deterministic: the same seed and parameters give
+                                    the same run. Use "Copy share link" to share a scenario.</p>
+                            </div>
+                        </details>
+                    </div>
+                </div>
             </div>
-            <p class="error" id="chart-error" hidden>The chart could not load. The figures are in the table below.</p>
+        </section>
 
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th scope="col">Partners</th>
-                            <th scope="col">Everyone (95% CI)</th>
-                            <th scope="col">Women</th>
-                            <th scope="col">Men</th>
-                        </tr>
-                    </thead>
-                    <tbody id="data-rows"></tbody>
-                </table>
+        <!-- ================= Explore ================= -->
+        <section class="section" id="explore" aria-labelledby="explore-title">
+            <div class="container">
+                <div class="section-head">
+                    <p class="eyebrow">Explore</p>
+                    <h2 id="explore-title">Calculators and data</h2>
+                    <p class="muted">Every figure on this site is tied to a named source. Sections without checked
+                        sources say so instead of guessing.</p>
+                </div>
+                <div class="grid grid-3">
+                    <a class="card" href="pages/prevalence.html">
+                        <span class="badge badge-ok">Live</span>
+                        <h3>Prevalence</h3>
+                        <p class="muted">Published U.S. HSV-2 prevalence by lifetime partner count and age, plus an
+                            explorer for how exposure, protection and partner numbers combine.</p>
+                    </a>
+                    <a class="card" href="pages/psychology.html">
+                        <span class="badge badge-warn">In development</span>
+                        <h3>Psychology</h3>
+                        <p class="muted">Pair bonding, retroactive jealousy and relationship satisfaction: what
+                            research can and cannot say.</p>
+                    </a>
+                    <a class="card" href="pages/demographics.html">
+                        <span class="badge badge-warn">In development</span>
+                        <h3>Demographics</h3>
+                        <p class="muted">How reported partner counts vary by age, sex and cohort, from national
+                            surveys.</p>
+                    </a>
+                </div>
             </div>
-            <p class="hint">* Less reliable estimate (relative standard error above 30%).</p>
         </section>
 
-        <section class="card" aria-labelledby="method-title">
-            <h2 id="method-title">How to read this</h2>
-            <ul>
-                <li>Prevalence is the share of a surveyed group whose blood tests showed HSV-2 antibodies. It is
-                    <strong>not your personal probability of infection</strong> and not a diagnosis.</li>
-                <li>It covers one infection only. It says nothing about other sexually transmitted infections or
-                    pregnancy.</li>
-                <li>It does not account for condom use, partners' infection status, sex, or other factors.</li>
-                <li>The data are from 2005 to 2008 and may not reflect current rates.</li>
-                <li>The "Lower", "Middle" and "Higher" tiers are this site's grouping of the partner ranges, not an
-                    official CDC classification.</li>
-                <li>For advice about your own health or testing, talk to a healthcare provider.</li>
-            </ul>
-            <p class="hint">Source: Centers for Disease Control and Prevention,
-                <a href="https://www.cdc.gov/mmwr/preview/mmwrhtml/mm5915a3.htm" target="_blank"
-                    rel="noopener noreferrer">Seroprevalence of Herpes Simplex Virus Type 2 Among Persons Aged
-                    14&ndash;49 Years, United States, 2005&ndash;2008</a>, MMWR, April 23, 2010 (National Health and
-                Nutrition Examination Survey). This site is not affiliated with or endorsed by the CDC.</p>
+        <!-- ================= Balance ================= -->
+        <section class="section" aria-labelledby="balance-title">
+            <div class="container">
+                <div class="section-head">
+                    <p class="eyebrow">The balanced view</p>
+                    <h2 id="balance-title">Where history matters, and where it doesn't</h2>
+                    <p class="muted">A starting framework. Detailed evidence and citations are being added on the
+                        topic pages.</p>
+                </div>
+                <div class="grid grid-2">
+                    <div class="card">
+                        <h3>Where it tends to matter</h3>
+                        <ul>
+                            <li><strong>Infection exposure.</strong> The chance of encountering an infection grows with
+                                the number of exposures, how common the infection is among partners, and how
+                                protected and tested those exposures were.</li>
+                            <li><strong>Group-level statistics.</strong> Across large surveys, some outcomes differ
+                                on average between people with different partner histories, though the differences
+                                are often modest.</li>
+                            <li><strong>Personal comfort.</strong> Some people care a great deal about a partner's
+                                history. That is a legitimate preference, and it is theirs to weigh.</li>
+                        </ul>
+                    </div>
+                    <div class="card">
+                        <h3>Where it matters much less</h3>
+                        <ul>
+                            <li><strong>Any one individual.</strong> Averages describe groups. They cannot tell you
+                                how a particular person will behave, feel or commit.</li>
+                            <li><strong>How partners treat each other.</strong> Communication, trust, conflict
+                                handling and shared goals are widely studied drivers of relationship quality.</li>
+                            <li><strong>Resilience and context.</strong> When, why and under what circumstances
+                                someone had past relationships often matters more than the count itself.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
         </section>
 
-        <section class="card" aria-labelledby="soon-title">
-            <h2 id="soon-title">More calculators coming soon</h2>
-            <ul>
-                <li>Pregnancy Risk</li>
-                <li>STD Probabilities</li>
-                <li>STD Trends Map</li>
-                <li>Fertility Window Estimator</li>
-                <li>Relationship Statistics</li>
-            </ul>
+        <!-- ================= Future commerce ================= -->
+        <section class="section" aria-labelledby="shop-title">
+            <div class="container">
+                <div class="section-head">
+                    <p class="eyebrow">Coming later</p>
+                    <h2 id="shop-title">Merch and recommended resources</h2>
+                    <p class="muted">Placeholders for future sections. Nothing here is for sale yet.</p>
+                </div>
+                <div class="grid grid-3">
+                    <div class="card placeholder">
+                        <span class="badge">Placeholder</span>
+                        <h3>Merch</h3>
+                        <p class="muted">Posters of the simulation, data-viz prints and apparel.</p>
+                        <!-- Replace with a real link when the shop exists:
+                             <a class="btn btn-secondary" href="https://YOUR-SHOP-URL">Visit the shop</a> -->
+                    </div>
+                    <div class="card placeholder">
+                        <span class="badge">Placeholder</span>
+                        <h3>Relationship reading list</h3>
+                        <p class="muted">A curated list of well-regarded books on communication and commitment.</p>
+                        <!-- Affiliate links: add rel="sponsored noopener noreferrer" to each. -->
+                    </div>
+                    <div class="card placeholder">
+                        <span class="badge">Placeholder</span>
+                        <h3>Health and privacy tools</h3>
+                        <p class="muted">Vetted testing and privacy resources, once reviewed.</p>
+                    </div>
+                </div>
+                <p class="small muted" style="margin-top:16px" id="affiliate-note">
+                    Disclosure placeholder: when affiliate links are added, this page will state that some links may
+                    earn the site a commission at no extra cost to you, and that such links will be labelled.</p>
+            </div>
         </section>
+
     </main>
 
-    <footer>
-        &copy; 2026 <strong>BodyCountMatters.org</strong>. All Rights Reserved. <a href="privacy.html">Privacy Policy.<a/>
+    <footer class="site-footer">
+        <div class="container">
+            <ul class="footer-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="pages/prevalence.html">Prevalence</a></li>
+                <li><a href="pages/psychology.html">Psychology</a></li>
+                <li><a href="pages/demographics.html">Demographics</a></li>
+                <li><a href="privacy.html">Privacy Policy</a></li>
+            </ul>
+            <p class="disclaimer"><strong>Educational use only.</strong> Nothing on this site is medical, health,
+                legal or relationship advice. Statistics describe groups, not you. Talk to a qualified professional
+                about your own situation. Adults 18+ only.</p>
+            <p>&copy; <span data-year>2026</span> BodyCountMatters.org. All rights reserved.</p>
+        </div>
     </footer>
-
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
-    <script>
-        (function () {
-            "use strict";
-
-            const MIN_AGE = 18;
-            const MAX_AGE = 99;
-
-            // CDC MMWR, April 23, 2010 (NHANES 2005-2008, ages 14-49). Values are percentages.
-            // The source table excludes people who reported never having had sex.
-            const PARTNER_BANDS = [
-                { label: "1", min: 1, max: 1, tier: "Lower", all: 3.9, ci: "2.5–6.3", women: "5.4%", men: "1.7%*" },
-                { label: "2–4", min: 2, max: 4, tier: "Middle", all: 14.0, ci: "12.1–16.2", women: "18.8%", men: "7.3%" },
-                { label: "5–9", min: 5, max: 9, tier: "Middle", all: 16.3, ci: "13.4–19.6", women: "21.8%", men: "10.1%" },
-                { label: "10+", min: 10, max: Infinity, tier: "Higher", all: 26.7, ci: "23.2–30.4", women: "37.1%", men: "19.1%" }
-            ];
-
-            // The youngest published group is 14-19; only adults can use this page.
-            const AGE_BANDS = [
-                { label: "14–19", min: 14, max: 19, all: 1.4, ci: "1.0–2.0" },
-                { label: "20–29", min: 20, max: 29, all: 10.5, ci: "9.0–12.3" },
-                { label: "30–39", min: 30, max: 39, all: 19.6, ci: "16.7–22.9" },
-                { label: "40–49", min: 40, max: 49, all: 26.1, ci: "22.7–29.7" }
-            ];
-
-            const OVERALL = 16.2;
-            const SURVEY_MAX_AGE = 49;
-            const BAR_COLOR = "#6ea8fe";
-            const HIGHLIGHT_COLOR = "#ffc857";
-
-            const form = document.getElementById("risk-form");
-            const results = document.getElementById("results");
-            const ageInput = document.getElementById("age");
-            const partnersInput = document.getElementById("partners");
-            let chart = null;
-
-            function setText(id, text) {
-                document.getElementById(id).textContent = text;
-            }
-
-            // Returns the whole number entered, or null after showing an error message.
-            function readWholeNumber(input, min, max, message) {
-                const raw = input.value.trim();
-                const value = Number(raw);
-                const valid = /^\d+$/.test(raw) && value >= min && value <= max;
-
-                input.setAttribute("aria-invalid", String(!valid));
-                setText(input.id + "-error", valid ? "" : message);
-
-                return valid ? value : null;
-            }
-
-            function findBand(bands, value) {
-                return bands.find(function (band) {
-                    return value >= band.min && value <= band.max;
-                });
-            }
-
-            function showStats(age, partners) {
-                const covered = age <= SURVEY_MAX_AGE;
-                const partnerBand = covered ? findBand(PARTNER_BANDS, partners) : undefined;
-                const ageBand = covered ? findBand(AGE_BANDS, age) : undefined;
-
-                if (partnerBand) {
-                    setText("tier", partnerBand.tier);
-                    setText("tier-note", "Compared with " + OVERALL + "% for all people aged 14–49 in the survey.");
-                    setText("partner-value", partnerBand.all.toFixed(1) + "%");
-                    setText("partner-note", "Partners: " + partnerBand.label + ". 95% CI " + partnerBand.ci + "%.");
-                } else {
-                    const reason = covered
-                        ? "The source table has no figure for people who have never had sex."
-                        : "The source survey did not cover people over 49.";
-                    setText("tier", "Not available");
-                    setText("tier-note", reason);
-                    setText("partner-value", "No data");
-                    setText("partner-note", reason);
-                }
-
-                if (ageBand) {
-                    setText("age-value", ageBand.all.toFixed(1) + "%");
-                    setText("age-note", "Ages " + ageBand.label + ", any partner count. 95% CI " + ageBand.ci + "%.");
-                } else {
-                    setText("age-value", "No data");
-                    setText("age-note", "The source survey did not cover people over 49.");
-                }
-
-                return partnerBand;
-            }
-
-            function showTable(selected) {
-                const body = document.getElementById("data-rows");
-                body.replaceChildren();
-
-                PARTNER_BANDS.forEach(function (band) {
-                    const row = body.insertRow();
-                    const isSelected = band === selected;
-                    row.classList.toggle("selected", isSelected);
-
-                    [
-                        band.label + (isSelected ? " (your range)" : ""),
-                        band.all.toFixed(1) + "% (" + band.ci + ")",
-                        band.women,
-                        band.men
-                    ].forEach(function (text) {
-                        row.insertCell().textContent = text;
-                    });
-                });
-            }
-
-            function showChart(selected) {
-                if (typeof Chart === "undefined") {
-                    document.getElementById("chart-box").hidden = true;
-                    document.getElementById("chart-error").hidden = false;
-                    return;
-                }
-
-                if (chart) chart.destroy();
-
-                chart = new Chart(document.getElementById("prevalence-chart"), {
-                    type: "bar",
-                    data: {
-                        labels: PARTNER_BANDS.map(function (band) {
-                            return band === selected ? [band.label, "(your range)"] : band.label;
-                        }),
-                        datasets: [{
-                            label: "HSV-2 prevalence (%)",
-                            data: PARTNER_BANDS.map(function (band) { return band.all; }),
-                            backgroundColor: PARTNER_BANDS.map(function (band) {
-                                return band === selected ? HIGHLIGHT_COLOR : BAR_COLOR;
-                            }),
-                            borderRadius: 4
-                        }]
-                    },
-                    options: {
-                        maintainAspectRatio: false,
-                        plugins: {
-                            legend: { display: false },
-                            tooltip: {
-                                callbacks: {
-                                    label: function (item) {
-                                        const band = PARTNER_BANDS[item.dataIndex];
-                                        return band.all.toFixed(1) + "% (95% CI " + band.ci + "%)";
-                                    }
-                                }
-                            }
-                        },
-                        scales: {
-                            x: {
-                                title: { display: true, text: "Lifetime sex partners", color: "#b6bec6" },
-                                ticks: { color: "#f1f3f5" },
-                                grid: { display: false }
-                            },
-                            y: {
-                                beginAtZero: true,
-                                suggestedMax: 30,
-                                title: { display: true, text: "Prevalence (%)", color: "#b6bec6" },
-                                ticks: { color: "#b6bec6" },
-                                grid: { color: "#3a424a" }
-                            }
-                        }
-                    }
-                });
-            }
-
-            form.addEventListener("submit", function (event) {
-                event.preventDefault();
-
-                const age = readWholeNumber(ageInput, MIN_AGE, MAX_AGE,
-                    "Enter a whole-number age from 18 to 99. This tool is for adults only.");
-                const partners = readWholeNumber(partnersInput, 0, Infinity,
-                    "Enter a whole number of 0 or higher.");
-
-                if (age === null || partners === null) {
-                    results.hidden = true;
-                    (age === null ? ageInput : partnersInput).focus();
-                    return;
-                }
-
-                results.hidden = false;
-                const selected = showStats(age, partners);
-                showTable(selected);
-                showChart(selected);
-                results.focus();
-            });
-
-            // Hide earlier results as soon as an answer changes.
-            form.addEventListener("input", function (event) {
-                results.hidden = true;
-                event.target.removeAttribute("aria-invalid");
-                setText(event.target.id + "-error", "");
-            });
-        })();
-    </script>
-
 </body>
 
 </html>
