@@ -3,6 +3,10 @@
  * Handles high-DPI screens and reads colours from the CSS design tokens.
  *   BCMCharts.line(canvas, { series:[{name,color,data}], yMin, yMax, yFormat, xLabel, yLabel, xValues })
  *   BCMCharts.bar(canvas, { labels, values, highlight, lows, highs, yMax, yFormat, xLabel, yLabel })
+ *   BCMCharts.steps(canvas, { series:[{name,color,dash,bins:[{min,max,v}]}], xMax, log, yMin, yMax, marker, yFormat, xLabel, yLabel })
+ *
+ * line() and steps() accept `log: true` for a base-10 y axis (yMin must be > 0), and
+ * `legend: false` to skip the in-canvas legend (use an HTML legend instead).
  */
 (function (root) {
     'use strict';
@@ -34,19 +38,43 @@
         return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p;
     }
 
+    function yScale(o, plot) {
+        if (o.log) {
+            var a = Math.log10(o.yMin), b = Math.log10(o.yMax);
+            return function (v) { return plot.b - (plot.b - plot.t) * (Math.log10(Math.max(v, o.yMin)) - a) / ((b - a) || 1); };
+        }
+        return function (v) { return plot.b - (plot.b - plot.t) * (v - o.yMin) / ((o.yMax - o.yMin) || 1); };
+    }
+
+    function legend(c, o, plot, series) {
+        if (o.legend === false) return;
+        var ctx = c.ctx, lx = plot.l + 6, ly = plot.t + 8;
+        ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = '11px ' + token('--font', 'sans-serif');
+        series.forEach(function (s) {
+            ctx.fillStyle = s.color; ctx.fillRect(lx, ly - 4, 10, 8);
+            ctx.fillStyle = c.text; ctx.fillText(s.name, lx + 14, ly);
+            lx += 22 + ctx.measureText(s.name).width;
+        });
+    }
+
     function frame(c, o, plot) {
         var ctx = c.ctx;
         ctx.font = '11px ' + token('--font', 'sans-serif');
         ctx.textBaseline = 'middle';
         ctx.strokeStyle = c.grid; ctx.fillStyle = c.muted; ctx.lineWidth = 1;
-        var ticks = 4, fmt = o.yFormat || function (v) { return String(Math.round(v * 100) / 100); };
+        var fmt = o.yFormat || function (v) { return String(Math.round(v * 100) / 100); };
         ctx.textAlign = 'right';
-        for (var i = 0; i <= ticks; i++) {
-            var v = o.yMin + (o.yMax - o.yMin) * i / ticks;
-            var y = plot.b - (plot.b - plot.t) * i / ticks;
+        var vals = [];
+        if (o.log) {
+            for (var e = Math.ceil(Math.log10(o.yMin) - 1e-9); e <= Math.floor(Math.log10(o.yMax) + 1e-9); e++) vals.push(Math.pow(10, e));
+        } else {
+            for (var i = 0; i <= 4; i++) vals.push(o.yMin + (o.yMax - o.yMin) * i / 4);
+        }
+        vals.forEach(function (v) {
+            var y = yScale(o, plot)(v);
             ctx.beginPath(); ctx.moveTo(plot.l, y + .5); ctx.lineTo(plot.r, y + .5); ctx.stroke();
             ctx.fillText(fmt(v), plot.l - 6, y);
-        }
+        });
         if (o.xLabel) { ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillText(o.xLabel, (plot.l + plot.r) / 2, c.h - 4); }
         if (o.yLabel) {
             ctx.save(); ctx.translate(11, (plot.t + plot.b) / 2); ctx.rotate(-Math.PI / 2);
@@ -62,16 +90,25 @@
             n = Math.max(n, s.data.length);
             for (var i = 0; i < s.data.length; i++) if (s.data[i] > max) max = s.data[i];
         });
-        o.yMin = o.yMin == null ? 0 : o.yMin;
-        o.yMax = o.yMax == null ? niceMax(max * 1.05) : o.yMax;
-        var plot = { l: 44 + (o.yLabel ? 8 : 0), r: c.w - 10, t: 10, b: c.h - (o.xLabel ? 24 : 12) };
+        o.yMin = o.yMin == null ? (o.log ? 0.01 : 0) : o.yMin;
+        o.yMax = o.yMax == null ? (o.log ? Math.pow(10, Math.ceil(Math.log10(Math.max(max, o.yMin * 10)))) : niceMax(max * 1.05)) : o.yMax;
+        var plot = { l: 44 + (o.yLabel ? 8 : 0), r: c.w - 10, t: o.legend === false ? 10 : 22, b: c.h - (o.xLabel ? 24 : 12) - (o.xTicks ? 16 : 0) };
         frame(c, o, plot);
         if (n < 2) return;
 
         var xs = o.xValues, x0 = xs ? xs[0] : 0, x1 = xs ? xs[xs.length - 1] : n - 1;
         if (o.xFromValues) { /* use provided x values */ }
         function X(i) { var v = xs ? xs[i] : i; return plot.l + (plot.r - plot.l) * (x1 === x0 ? 0 : (v - x0) / (x1 - x0)); }
-        function Y(v) { return plot.b - (plot.b - plot.t) * (v - o.yMin) / ((o.yMax - o.yMin) || 1); }
+        var Y = yScale(o, plot);
+
+        if (o.xTicks && xs) {
+            ctx.fillStyle = c.muted; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+            var every = Math.max(1, Math.ceil(xs.length / Math.max(2, Math.floor((plot.r - plot.l) / 40))));
+            for (var ti = 0; ti < xs.length; ti++) {
+                if (ti % every && ti !== xs.length - 1) continue;
+                ctx.fillText(String(xs[ti]), X(ti), plot.b + 4);
+            }
+        }
 
         series.forEach(function (s) {
             ctx.beginPath();
@@ -85,15 +122,58 @@
             ctx.stroke();
         });
         ctx.setLineDash([]);
+        legend(c, o, { l: plot.l, t: 2 }, series);
+    }
 
-        // Legend
-        var lx = plot.l + 6, ly = plot.t + 8;
-        ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = '11px ' + token('--font', 'sans-serif');
+    /**
+     * Step chart for binned data: each bin is a flat segment from min-0.5 to max+0.5 on a
+     * numeric x axis, joined to the next bin. Open-ended bins (max: Infinity) run to xMax
+     * and end in a small arrow. `marker` draws a vertical line at that x value.
+     */
+    function steps(canvas, o) {
+        var c = setup(canvas), ctx = c.ctx, series = o.series || [];
+        var xMax = o.xMax || 20, xMin = o.xMin == null ? 0 : o.xMin;
+        var plot = { l: 44 + (o.yLabel ? 8 : 0), r: c.w - 14, t: 10, b: c.h - (o.xLabel ? 40 : 28) };
+        frame(c, o, plot);
+        var Y = yScale(o, plot);
+        function X(v) { return plot.l + (plot.r - plot.l) * (v - (xMin - 0.5)) / ((xMax + 0.5) - (xMin - 0.5)); }
+
+        // x ticks
+        ctx.fillStyle = c.muted; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        ctx.font = '11px ' + token('--font', 'sans-serif');
+        var stepX = (plot.r - plot.l) / (xMax - xMin + 1) < 18 ? 5 : 1;
+        for (var t = xMin; t <= xMax; t++) {
+            if (t % stepX && t !== xMax) continue;
+            ctx.fillText(t === xMax ? t + '+' : String(t), X(t), plot.b + 6);
+        }
+        if (o.xLabel) { ctx.textBaseline = 'alphabetic'; ctx.fillText(o.xLabel, (plot.l + plot.r) / 2, c.h - 4); }
+
+        if (o.marker != null && isFinite(o.marker)) {
+            var mx = X(Math.min(o.marker, xMax));
+            ctx.strokeStyle = c.text; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+            ctx.beginPath(); ctx.moveTo(mx + .5, plot.t); ctx.lineTo(mx + .5, plot.b); ctx.stroke();
+            ctx.setLineDash([]);
+        }
+
         series.forEach(function (s) {
-            ctx.fillStyle = s.color; ctx.fillRect(lx, ly - 4, 10, 8);
-            ctx.fillStyle = c.text; ctx.fillText(s.name, lx + 14, ly);
-            lx += 22 + ctx.measureText(s.name).width;
+            ctx.strokeStyle = s.color; ctx.lineWidth = 2.5; ctx.lineJoin = 'round';
+            ctx.setLineDash(s.dash || []);
+            ctx.beginPath();
+            s.bins.forEach(function (b, i) {
+                var x0 = X(Math.max(b.min, xMin) - 0.5), x1 = X(Math.min(b.max, xMax) + 0.5), y = Y(b.v);
+                if (i === 0) ctx.moveTo(x0, y); else ctx.lineTo(x0, y);
+                ctx.lineTo(x1, y);
+            });
+            ctx.stroke();
+            ctx.setLineDash([]);
+            var last = s.bins[s.bins.length - 1];
+            if (last.max === Infinity) {
+                var ax = X(xMax + 0.5), ay = Y(last.v);
+                ctx.fillStyle = s.color; ctx.beginPath();
+                ctx.moveTo(ax, ay); ctx.lineTo(ax - 7, ay - 4); ctx.lineTo(ax - 7, ay + 4); ctx.closePath(); ctx.fill();
+            }
         });
+        legend(c, o, plot, series);
     }
 
     function bar(canvas, o) {
@@ -123,5 +203,5 @@
         }
     }
 
-    root.BCMCharts = { line: line, bar: bar };
+    root.BCMCharts = { line: line, bar: bar, steps: steps };
 }(typeof self !== 'undefined' ? self : this));

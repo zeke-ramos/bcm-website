@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Prevalence | Body Count Matters</title>
     <meta name="description"
-        content="Published U.S. HSV-2 prevalence by lifetime number of sex partners and age, plus an explorer for how exposure, protection and partner numbers combine.">
+        content="How common HSV-2, HPV, chlamydia, trichomoniasis, M. genitalium and HIV are by lifetime number of sex partners, from U.S. national surveys, plus an exposure explorer.">
     <meta name="theme-color" content="#0e1317">
     <link rel="stylesheet" href="../css/styles.css">
     <script defer src="../js/charts.js"></script>
@@ -34,152 +34,148 @@
         </div>
     </header>
 
+    <p class="audience-note"><span class="container">Educational content intended for adults. Not medical advice.</span></p>
+
     <main id="main">
         <section class="section">
             <div class="container stack">
                 <div class="section-head">
                     <p class="eyebrow">Prevalence</p>
-                    <h1>Partner count and infection prevalence</h1>
-                    <p class="lead">Published U.S. survey figures, shown with their uncertainty, plus a calculator for
-                        how exposure and protection combine.</p>
+                    <h1>Partner count and STIs</h1>
+                    <p class="lead">How common each infection is at different lifetime partner counts, from U.S. national
+                        health surveys, plus a calculator for how the odds add up across new partners.</p>
                 </div>
 
                 <div class="callout callout-warn">
-                    <p><strong>Prevalence is not your personal risk.</strong> It is the share of a surveyed group with
-                        a marker in their blood. It does not account for protection, a partner's actual status or
-                        testing, and it is not a diagnosis. Educational only. Nothing here is medical advice.</p>
+                    <p><strong>Prevalence is not your personal risk.</strong> It is the share of a surveyed group who
+                        tested positive. It does not account for protection, testing, vaccination or a partner's actual
+                        status, and it is not a diagnosis. Educational only. Nothing here is medical advice.</p>
                 </div>
 
-                <!-- ============ HSV-2 lookup ============ -->
+                <!-- ============ STIs by lifetime partners ============ -->
                 <div class="card">
-                    <h2>HSV-2 (genital herpes virus) by lifetime partners</h2>
-                    <p class="muted">For adults 18&ndash;99. Entries are processed in your browser and never sent
-                        anywhere.</p>
+                    <h2>STIs by lifetime partners</h2>
+                    <p class="muted">Each line follows its own survey's partner groupings, so the steps fall in different
+                        places. Enter a number to see where you'd land. It stays in your browser.</p>
 
-                    <form id="hsv-form" novalidate>
+                    <form id="lp-form" class="inline-form" novalidate>
                         <div class="field">
-                            <label for="hsv-age">Age</label>
-                            <input type="number" id="hsv-age" min="18" max="99" step="1" inputmode="numeric" required
-                                aria-describedby="hsv-age-error">
-                            <p class="error" id="hsv-age-error" role="alert"></p>
+                            <label for="lp-partners">Lifetime sex partners</label>
+                            <input type="number" id="lp-partners" min="0" step="1" inputmode="numeric"
+                                placeholder="e.g. 4" aria-describedby="lp-partners-error">
+                            <p class="error" id="lp-partners-error" role="alert"></p>
                         </div>
-                        <div class="field">
-                            <label for="hsv-partners">Lifetime number of sex partners</label>
-                            <input type="number" id="hsv-partners" min="0" step="1" inputmode="numeric" required
-                                aria-describedby="hsv-partners-hint hsv-partners-error">
-                            <p class="hint" id="hsv-partners-hint">A whole number, 0 or higher.</p>
-                            <p class="error" id="hsv-partners-error" role="alert"></p>
+                        <div class="seg" id="lp-scale" role="group" aria-label="Chart scale">
+                            <button type="button" data-scale="log" aria-pressed="true">Log scale</button>
+                            <button type="button" data-scale="linear" aria-pressed="false">Linear</button>
                         </div>
-                        <button class="btn btn-block" type="submit">Show results</button>
                     </form>
-                </div>
 
-                <div class="card" id="hsv-results" tabindex="-1" hidden aria-labelledby="hsv-results-title">
-                    <h2 id="hsv-results-title">Your comparison</h2>
-                    <div class="stats">
-                        <div class="stat"><p class="stat-label">Prevalence tier</p><p class="stat-value" id="hsv-tier"></p><p class="stat-note" id="hsv-tier-note"></p></div>
-                        <div class="stat"><p class="stat-label">Your partner range</p><p class="stat-value" id="hsv-partner-value"></p><p class="stat-note" id="hsv-partner-note"></p></div>
-                        <div class="stat"><p class="stat-label">Your age group</p><p class="stat-value" id="hsv-age-value"></p><p class="stat-note" id="hsv-age-note"></p></div>
-                    </div>
-
-                    <div class="chart-card chart-tall" style="margin-top:16px">
-                        <h4>HSV-2 prevalence by lifetime partners, ages 14&ndash;49, 2005&ndash;2008 (bars = estimate, whiskers = 95% confidence interval)</h4>
-                        <canvas id="hsv-chart" role="img" aria-label="Bar chart of HSV-2 prevalence by partner range. The same figures are in the table below."></canvas>
+                    <div class="chart-card chart-xl">
+                        <canvas id="lp-chart" role="img" aria-label="Step chart of STI prevalence by lifetime number of sex partners. The same figures are in the table below."></canvas>
+                        <ul class="legend" id="lp-legend" aria-label="Legend"></ul>
+                        <p class="hint">Log scale: each gridline is 10&times; the one below, so rare and common infections
+                            fit on one chart. An arrow means the last group is open-ended (for example, 10 or more).</p>
                     </div>
 
                     <div class="table-wrap" style="margin-top:12px">
                         <table>
                             <caption class="small muted" style="text-align:left;padding-bottom:6px">Same figures as a table</caption>
-                            <thead><tr><th scope="col">Partners</th><th scope="col">Everyone (95% CI)</th><th scope="col">Women</th><th scope="col">Men</th></tr></thead>
-                            <tbody id="hsv-rows"></tbody>
+                            <thead><tr><th scope="col">Infection</th><th scope="col" id="lp-colhead">Lowest → highest group</th>
+                                <th scope="col" id="lp-prevhead">Prevalence</th><th scope="col">Measured</th><th scope="col">Survey (source)</th></tr></thead>
+                            <tbody id="lp-rows"></tbody>
                         </table>
                     </div>
-                    <p class="hint">* Less reliable estimate (relative standard error above 30%). The tiers
-                        &ldquo;Lower / Middle / Higher&rdquo; are this site's grouping, not an official CDC
-                        classification.</p>
+                    <p class="hint">* Less reliable estimate, as flagged by the source. &ldquo;Antibodies&rdquo; means
+                        infected at some point (and, for herpes and HIV, still infected); &ldquo;current infection&rdquo;
+                        means infected when tested. Curable infections can be cleared, so they show lower numbers than
+                        lifelong ones.</p>
+
+                    <details style="margin-top:12px">
+                        <summary>Also measured, but without a partner breakdown</summary>
+                        <div class="details-body">
+                            <ul id="lp-others"></ul>
+                        </div>
+                    </details>
                 </div>
 
                 <!-- ============ Exposure explorer ============ -->
                 <div class="card">
                     <h2>Exposure explorer</h2>
-                    <p class="muted">A transparent formula for how the chance of at least one infection grows with the
-                        number of new partners. <strong>The starting values are arbitrary examples, not estimates for
-                            any real infection.</strong> Replace them with figures from a source you trust.</p>
+                    <p class="muted">How the chance of picking up at least one infection grows with each new partner, using
+                        published transmission estimates and how common each infection is. Partners are assumed to be
+                        typical of the surveyed population.</p>
 
                     <form id="exp-form" novalidate>
-                        <div class="grid grid-2">
+                        <div class="grid grid-4">
                             <div class="field">
-                                <label for="exp-q">Partners who have the infection (%)</label>
-                                <input type="number" id="exp-q" value="10" min="0" max="100" step="any" inputmode="decimal" aria-describedby="exp-q-error">
-                                <p class="error" id="exp-q-error" role="alert"></p>
-                            </div>
-                            <div class="field">
-                                <label for="exp-tau">Chance of passing it on per contact (%)</label>
-                                <input type="number" id="exp-tau" value="5" min="0" max="100" step="any" inputmode="decimal" aria-describedby="exp-tau-error">
-                                <p class="error" id="exp-tau-error" role="alert"></p>
-                            </div>
-                            <div class="field">
-                                <label for="exp-k">Contacts per partner</label>
-                                <input type="number" id="exp-k" value="5" min="1" max="1000" step="1" inputmode="numeric" aria-describedby="exp-k-error">
-                                <p class="error" id="exp-k-error" role="alert"></p>
-                            </div>
-                            <div class="field">
-                                <label for="exp-prot">Protection reduces transmission by (%)</label>
-                                <input type="number" id="exp-prot" value="0" min="0" max="100" step="any" inputmode="decimal" aria-describedby="exp-prot-error">
-                                <p class="error" id="exp-prot-error" role="alert"></p>
+                                <label for="exp-sex">New partners are</label>
+                                <select id="exp-sex">
+                                    <option value="men">Men</option>
+                                    <option value="women">Women</option>
+                                </select>
                             </div>
                             <div class="field">
                                 <label for="exp-n">Number of new partners</label>
                                 <input type="number" id="exp-n" value="5" min="0" max="500" step="1" inputmode="numeric" aria-describedby="exp-n-error">
                                 <p class="error" id="exp-n-error" role="alert"></p>
                             </div>
+                            <div class="field">
+                                <label for="exp-k">Times you have sex with each partner</label>
+                                <input type="number" id="exp-k" value="10" min="1" max="1000" step="1" inputmode="numeric" aria-describedby="exp-k-hint exp-k-error">
+                                <p class="hint" id="exp-k-hint">Affects HIV and HSV-2. The chlamydia and HPV figures are per partnership.</p>
+                                <p class="error" id="exp-k-error" role="alert"></p>
+                            </div>
+                            <div class="field">
+                                <label for="exp-prot">Protection cuts transmission by (%)</label>
+                                <input type="number" id="exp-prot" value="0" min="0" max="100" step="any" inputmode="decimal" aria-describedby="exp-prot-hint exp-prot-error">
+                                <p class="hint" id="exp-prot-hint">Real condom effectiveness differs by infection. 0 = none.</p>
+                                <p class="error" id="exp-prot-error" role="alert"></p>
+                            </div>
                         </div>
-                        <button class="btn btn-secondary" type="submit">Recalculate</button>
                     </form>
 
-                    <div class="stats" style="margin-top:16px" aria-live="polite">
-                        <div class="stat"><p class="stat-label">Chance of &ge;1 infection (all partners)</p><p class="stat-value" id="exp-total">&ndash;</p></div>
-                        <div class="stat"><p class="stat-label">Chance per partner</p><p class="stat-value" id="exp-per">&ndash;</p></div>
-                    </div>
+                    <div class="stats" id="exp-tiles" style="margin-top:8px" aria-live="polite"></div>
+                    <p class="hint" id="exp-skipped"></p>
 
-                    <div class="chart-card chart-tall" style="margin-top:16px">
-                        <h4>Chance of at least one infection vs number of new partners</h4>
-                        <canvas id="exp-chart" role="img" aria-label="Line chart of the chance of at least one infection as the number of new partners rises"></canvas>
+                    <div class="chart-card chart-xl" style="margin-top:12px">
+                        <div class="chart-head">
+                            <h4>Chance of at least one infection vs number of new partners</h4>
+                            <div class="seg" id="exp-scale" role="group" aria-label="Chart scale">
+                                <button type="button" data-scale="log" aria-pressed="true">Log</button>
+                                <button type="button" data-scale="linear" aria-pressed="false">Linear</button>
+                            </div>
+                        </div>
+                        <canvas id="exp-chart" role="img" aria-label="Line chart of the chance of at least one infection for each STI as the number of new partners rises. The tiles above give the values for the number you entered."></canvas>
+                        <ul class="legend" id="exp-legend" aria-label="Legend"></ul>
                     </div>
 
                     <details style="margin-top:16px">
-                        <summary>The math, and its limits</summary>
+                        <summary>The math, the sources and the limits</summary>
                         <div class="details-body stack">
-                            <p>Per partner: <code>risk = q &times; (1 &minus; (1 &minus; &tau; &times; (1 &minus; p))<sup>k</sup>)</code>,
-                                where <em>q</em> is the share of partners with the infection, <em>&tau;</em> the
-                                per-contact transmission chance, <em>p</em> the protection effect and <em>k</em> the
-                                contacts per partner. Across <em>n</em> partners:
-                                <code>total = 1 &minus; (1 &minus; risk)<sup>n</sup></code>.</p>
-                            <p>It assumes every partner is equally likely to be infected, contacts are independent,
-                                protection works the same every time, and no one is already infected or immune. Real
-                                infections differ on every one of those points, which is why the numbers above are
-                                illustrations of the <em>shape</em> of the relationship, not forecasts.</p>
+                            <p><strong>HIV and HSV-2</strong> (per-act figures): chance per partner =
+                                <code>q &times; (1 &minus; (1 &minus; &tau;(1 &minus; p))<sup>k</sup>)</code>, where
+                                <em>q</em> is how common the infection is among partners, <em>&tau;</em> the chance per act
+                                with an infected partner, <em>p</em> the protection effect and <em>k</em> the number of
+                                times.</p>
+                            <p><strong>Chlamydia</strong> (per-partnership figure): chance per partner =
+                                <code>q &times; &beta; &times; (1 &minus; p)</code>.
+                                <strong>HPV</strong>: the published figure is already the chance of acquiring HPV from a new
+                                partner, so <em>q</em> is not applied.</p>
+                            <p>Across <em>n</em> partners: <code>1 &minus; (1 &minus; chance per partner)<sup>n</sup></code>.</p>
+                            <ul id="exp-sources"></ul>
+                            <p>The model assumes every partner is a random draw from the surveyed population, that each
+                                partnership is independent, and that no one is vaccinated, treated or already immune.
+                                Real people differ on all of these, often a lot. Gonorrhea, syphilis, trichomoniasis and
+                                M.&nbsp;genitalium are left out because there's no comparable published transmission
+                                figure to cite.</p>
                         </div>
                     </details>
                 </div>
 
-                <!-- ============ Source ============ -->
-                <div class="card">
-                    <h2>Source and caveats</h2>
-                    <p>Centers for Disease Control and Prevention,
-                        <a href="https://www.cdc.gov/mmwr/preview/mmwrhtml/mm5915a3.htm" target="_blank" rel="noopener noreferrer">Seroprevalence of Herpes Simplex Virus Type 2 Among Persons Aged 14&ndash;49 Years, United States, 2005&ndash;2008</a>,
-                        MMWR, April 23, 2010. Data from the National Health and Nutrition Examination Survey (NHANES).
-                        This site is not affiliated with or endorsed by the CDC.</p>
-                    <ul>
-                        <li>The data are more than a decade old and cover only people aged 14&ndash;49.</li>
-                        <li>They cover one infection. Other infections differ widely in how common they are and how
-                            they spread.</li>
-                        <li>The partner-count rows exclude people who reported never having had sex.</li>
-                        <li>Ages 18&ndash;19 are compared with the published 14&ndash;19 group.</li>
-                    </ul>
-                    <p class="small muted">More infections will be added here only when each figure has been checked
-                        against its published source.</p>
-                </div>
+                <p class="small muted">Survey data come from the National Health and Nutrition Examination Survey (NHANES)
+                    and related CDC analyses. This site is not affiliated with or endorsed by the CDC. Figures will be
+                    updated as newer published estimates appear.</p>
             </div>
         </section>
     </main>

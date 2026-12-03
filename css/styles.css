@@ -86,6 +86,7 @@ p, li, a, td, th { overflow-wrap: anywhere; }
 .stack > * + * { margin-top: 1rem; }
 .grid { display: grid; gap: 16px; }
 .grid-2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.grid-4 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); align-items: start; }
 .grid-3 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
 
 /* ---------- Header / nav ---------- */
@@ -108,7 +109,8 @@ p, li, a, td, th { overflow-wrap: anywhere; }
 }
 
 /* ---------- Hero ---------- */
-.hero { padding: clamp(36px, 7vw, 84px) 0 clamp(24px, 4vw, 44px); }
+.hero { padding: clamp(24px, 5vw, 56px) 0 clamp(12px, 2vw, 24px); }
+.hero + .section { border-top: 0; padding-top: clamp(12px, 2vw, 24px); }
 .hero h1 { max-width: 18ch; }
 .hero .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
 
@@ -165,7 +167,9 @@ details[open] > summary { border-bottom: 1px solid var(--border); }
 details > .details-body { padding: 14px; }
 
 /* Tables */
-.table-wrap { overflow-x: auto; }
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.table-wrap table { min-width: 640px; }
+.table-wrap td, .table-wrap th { overflow-wrap: normal; }
 table { width: 100%; border-collapse: collapse; font-size: var(--step--1); }
 th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
 th { color: var(--muted); font-weight: 700; }
@@ -188,9 +192,9 @@ tr.selected { background: rgba(255, 200, 87, .14); }
 
 /* ---------- Simulation layout ---------- */
 .sim { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 960px) { .sim { grid-template-columns: minmax(0, 360px) minmax(0, 1fr); align-items: start; } }
+@media (min-width: 960px) { .sim { grid-template-columns: minmax(0, 1fr) minmax(0, 360px); align-items: start; } }
 .sim-controls { max-height: none; }
-@media (min-width: 960px) { .sim-controls { max-height: 86vh; overflow-y: auto; padding-right: 4px; } }
+@media (min-width: 960px) { .sim-controls { position: sticky; top: 72px; max-height: calc(100vh - 88px); overflow-y: auto; padding-right: 4px; } }
 .sim-toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
 .sim-toolbar { row-gap: 10px; column-gap: 16px; }
 .tool-group { display: inline-flex; align-items: center; gap: 8px; flex-wrap: nowrap; max-width: 100%; }
@@ -199,6 +203,13 @@ tr.selected { background: rgba(255, 200, 87, .14); }
 .tool-group label { margin: 0; white-space: nowrap; }
 .sim-toolbar .btn { min-height: 40px; padding: 8px 14px; }
 .sim-toolbar select { width: auto; min-height: 40px; padding: 6px 10px; }
+.sim-toolbar #sim-preset { flex: 1 1 180px; width: auto; }
+.ink-bonder { color: var(--bonder); font-weight: 700; }
+.ink-seeker { color: var(--seeker); font-weight: 700; }
+#sim .section-head { margin-bottom: 14px; }
+#sim .section-head h2 { margin-bottom: .25em; }
+.sim-toolbar-sub { margin-top: 12px; margin-bottom: 16px; }
+.sim-tip { margin: 0; }
 .sim-canvas-wrap { background: #000; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0; overflow: hidden; }
 #sim-canvas { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; image-rendering: pixelated; cursor: crosshair; }
 .chart-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); margin-top: 14px; }
@@ -207,7 +218,24 @@ tr.selected { background: rgba(255, 200, 87, .14); }
 .chart-card canvas { display: block; width: 100%; height: 190px; }
 .chart-tall canvas { height: 280px; }
 
-/* ---------- Gate dialog ---------- */
+.chart-xl canvas { height: 340px; }
+@media (max-width: 600px) { .chart-xl canvas { height: 280px; } }
+.chart-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.chart-head h4 { margin: 0; }
+.inline-form { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 16px; }
+.inline-form .field { flex: 0 1 240px; margin-bottom: 8px; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; margin-bottom: 8px; }
+.seg button { font: inherit; font-size: var(--step--1); font-weight: 600; padding: 6px 12px; min-height: 36px; background: var(--surface-2); color: var(--muted); border: 0; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--border); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.swatch-line { display: inline-block; width: 18px; height: 0; border-top: 3px solid; vertical-align: middle; }
+.swatch-line.dashed { border-top-style: dashed; }
+
+/* ---------- Audience note (replaces the old 18+ dialog) ---------- */
+.audience-note { margin: 0; border-bottom: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: .78rem; line-height: 1.4; padding: 5px 0; }
+.audience-note .container { display: block; }
+
+/* ---------- Dialogs ---------- */
 dialog { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius); max-width: min(92vw, 460px); padding: 24px; box-shadow: var(--shadow); }
 dialog::backdrop { background: rgba(0, 0, 0, .75); }
 dialog .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }

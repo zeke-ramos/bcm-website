@@ -62,26 +62,10 @@
         $$('[data-year]').forEach(function (el) { el.textContent = new Date().getFullYear(); });
     }
 
-    function initAdultNotice() {
-        if (BCM.store.get('bcm.adult') === '1') return;
-        var dlg = document.createElement('dialog');
-        dlg.setAttribute('aria-labelledby', 'adult-title');
-        dlg.innerHTML =
-            '<h2 id="adult-title">Adults only</h2>' +
-            '<p>This site presents sexual-health statistics and relationship research for educational purposes. ' +
-            'Please confirm you are 18 or older.</p>' +
-            '<div class="actions">' +
-            '<button class="btn" type="button" data-act="yes">I am 18 or older</button>' +
-            '<button class="btn btn-secondary" type="button" data-act="no">Leave</button></div>' +
-            '<p class="hint">This is a notice, not age verification. Your answer is remembered only in this browser.</p>';
-        document.body.appendChild(dlg);
-        dlg.addEventListener('cancel', function (e) { e.preventDefault(); }); // Esc should not skip the notice
-        dlg.addEventListener('click', function (e) {
-            var act = e.target && e.target.getAttribute && e.target.getAttribute('data-act');
-            if (act === 'yes') { BCM.store.set('bcm.adult', '1'); dlg.close(); }
-            if (act === 'no') { root.location.href = 'about:blank'; }
-        });
-        if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+    // The old blocking 18+ dialog stored 'bcm.adult' in localStorage. The notice is now a static
+    // banner in each page's HTML, so clear the leftover flag from returning visitors' browsers.
+    function clearOldAdultFlag() {
+        try { root.localStorage.removeItem('bcm.adult'); } catch (e) { /* storage unavailable */ }
     }
 
     /* ---------- helpers ---------- */
@@ -106,136 +90,227 @@
     BCM.readWhole = readWhole; BCM.readNumber = readNumber; BCM.findBand = findBand;
 
     /* =====================================================================
-       Page: prevalence (HSV-2 lookup + exposure-math explorer)
+       Page: prevalence (multi-STI chart by lifetime partners + exposure explorer)
        ===================================================================== */
+    function pctFmt(v) {
+        if (v >= 10) return Math.round(v) + '%';
+        if (v >= 1) return (Math.round(v * 10) / 10) + '%';
+        return Number(v.toPrecision(2)) + '%';
+    }
+    function axisFmt(v) { return (v >= 1 ? Math.round(v) : Number(v.toPrecision(1))) + '%'; }
+    function binLabel(b) {
+        if (b.max === Infinity) return b.min + '+';
+        return b.min === b.max ? String(b.min) : b.min + '–' + b.max;
+    }
+    function buildLegend(host, series) {
+        host.replaceChildren();
+        series.forEach(function (s) {
+            var li = document.createElement('li');
+            var sw = document.createElement('span');
+            sw.className = 'swatch-line' + (s.dash ? ' dashed' : '');
+            sw.style.borderColor = s.color;
+            li.appendChild(sw);
+            li.appendChild(document.createTextNode(' ' + s.name));
+            host.appendChild(li);
+        });
+    }
+    function bindScaleToggle(group, onChange) {
+        var btns = $$('button', group);
+        btns.forEach(function (b) {
+            b.addEventListener('click', function () {
+                btns.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+                onChange(b.getAttribute('data-scale') === 'log');
+            });
+        });
+    }
+
     BCM.register('prevalence', function () {
-        var D = root.BCM_DATA && root.BCM_DATA.hsv2;
-        var form = $('#hsv-form');
-        if (!D || !form) return;
+        var D = root.BCM_DATA;
+        if (!D || !D.byPartners) return;
 
-        var results = $('#hsv-results');
-        var ageIn = $('#hsv-age'), partIn = $('#hsv-partners');
-        var lastBand = null;
+        /* ---- Chart 1: prevalence by lifetime partners ---- */
+        var partIn = $('#lp-partners');
+        var canvas = $('#lp-chart');
+        var rows = $('#lp-rows');
+        var useLog = true, marker = null;
 
-        function renderTable(selected) {
-            var body = $('#hsv-rows');
-            body.replaceChildren();
-            D.byPartners.forEach(function (b) {
-                var row = body.insertRow();
-                row.classList.toggle('selected', b === selected);
-                [b.label + (b === selected ? ' (your range)' : ''),
-                 b.all.toFixed(1) + '% (' + b.ci[0] + '–' + b.ci[1] + ')',
-                 b.women + '%', b.men + '%'].forEach(function (t) { row.insertCell().textContent = t; });
+        function series() {
+            return D.byPartners.map(function (d) {
+                return { name: d.short, color: d.color, dash: d.dash, bins: d.bins };
             });
         }
-
-        function renderChart() {
-            var canvas = $('#hsv-chart');
+        function drawLp() {
             if (!canvas || !root.BCMCharts) return;
-            root.BCMCharts.bar(canvas, {
-                labels: D.byPartners.map(function (b) { return b.label; }),
-                values: D.byPartners.map(function (b) { return b.all; }),
-                lows: D.byPartners.map(function (b) { return b.ci[0]; }),
-                highs: D.byPartners.map(function (b) { return b.ci[1]; }),
-                highlight: D.byPartners.indexOf(lastBand),
-                yMax: 35,
-                yFormat: function (v) { return Math.round(v) + '%'; },
-                xLabel: 'Lifetime sex partners', yLabel: 'HSV-2 prevalence'
+            root.BCMCharts.steps(canvas, {
+                series: series(), xMax: 20, legend: false, marker: marker,
+                log: useLog, yMin: useLog ? 0.1 : 0, yMax: useLog ? 100 : 80,
+                yFormat: axisFmt, xLabel: 'Lifetime sex partners', yLabel: 'Share with the infection'
             });
         }
-
-        form.addEventListener('submit', function (e) {
-            e.preventDefault();
-            var age = readWhole(ageIn, 18, 99, 'Enter a whole-number age from 18 to 99.');
-            var partners = readWhole(partIn, 0, 100000, 'Enter a whole number of 0 or higher.');
-            if (age === null || partners === null) { results.hidden = true; (age === null ? ageIn : partIn).focus(); return; }
-
-            var covered = age <= 49;
-            var pb = covered ? findBand(D.byPartners, partners) : null;
-            var ab = covered ? findBand(D.byAge, age <= 19 ? 19 : age) : null; // 18–19 compare with the published 14–19 group
-            lastBand = pb;
-
-            if (pb) {
-                setText('hsv-tier', pb.tier);
-                setText('hsv-tier-note', 'Compared with ' + D.overall.all + '% for everyone aged 14–49 in the survey.');
-                setText('hsv-partner-value', pb.all.toFixed(1) + '%');
-                setText('hsv-partner-note', 'Partners: ' + pb.label + '. 95% CI ' + pb.ci[0] + '–' + pb.ci[1] + '%.');
-            } else {
-                var why = covered ? 'The source table has no figure for people who have never had sex.' : 'The source survey did not cover people over 49.';
-                setText('hsv-tier', 'Not available'); setText('hsv-tier-note', why);
-                setText('hsv-partner-value', 'No data'); setText('hsv-partner-note', why);
-            }
-            if (ab) {
-                setText('hsv-age-value', ab.all.toFixed(1) + '%');
-                setText('hsv-age-note', 'Ages ' + ab.label + ', any partner count. 95% CI ' + ab.ci[0] + '–' + ab.ci[1] + '%.');
-            } else {
-                setText('hsv-age-value', 'No data'); setText('hsv-age-note', 'The source survey did not cover people over 49.');
-            }
-            results.hidden = false;
-            renderTable(pb);
-            renderChart();
-            results.focus();
-        });
-        form.addEventListener('input', function (e) {
-            results.hidden = true;
-            e.target.removeAttribute('aria-invalid');
-            setText(e.target.id + '-error', '');
-        });
-        root.addEventListener('resize', function () { if (!results.hidden) renderChart(); });
-
-        /* ---- exposure-math explorer ---- */
-        var exp = $('#exp-form');
-        if (!exp) return;
-        var ids = ['q', 'tau', 'k', 'prot', 'n'];
-        var els = {}; ids.forEach(function (id) { els[id] = $('#exp-' + id); });
-
-        function risk(q, tau, k, prot, n) {
-            var perContact = tau * (1 - prot);
-            var perPartner = q * (1 - Math.pow(1 - perContact, k));
-            return { perPartner: perPartner, total: 1 - Math.pow(1 - perPartner, n) };
+        function findBin(d, n) {
+            for (var i = 0; i < d.bins.length; i++) if (n >= d.bins[i].min && n <= d.bins[i].max) return d.bins[i];
+            return null;
         }
+        function renderRows() {
+            rows.replaceChildren();
+            D.byPartners.forEach(function (d) {
+                var r = rows.insertRow(), cell;
+                var nameCell = r.insertCell();
+                var sw = document.createElement('span'); sw.className = 'swatch-line' + (d.dash ? ' dashed' : ''); sw.style.borderColor = d.color;
+                nameCell.appendChild(sw); nameCell.appendChild(document.createTextNode(' ' + d.name));
+                if (marker == null) {
+                    var lo = d.bins[0], hi = d.bins[d.bins.length - 1];
+                    r.insertCell().textContent = binLabel(lo) + ' → ' + binLabel(hi);
+                    r.insertCell().textContent = lo.v.toFixed(d.dp) + '% → ' + hi.v.toFixed(d.dp) + '%';
+                } else {
+                    var b = findBin(d, marker);
+                    r.insertCell().textContent = b ? binLabel(b) : 'Not covered';
+                    cell = r.insertCell();
+                    if (b) {
+                        cell.textContent = b.v.toFixed(d.dp) + '%' + (b.flag ? '*' : '');
+                        var ci = document.createElement('span'); ci.className = 'muted small';
+                        ci.textContent = ' (' + b.ci[0].toFixed(d.dp) + '–' + b.ci[1].toFixed(d.dp) + ')';
+                        cell.appendChild(ci);
+                    } else {
+                        cell.textContent = 'No figure';
+                        cell.className = 'muted';
+                    }
+                }
+                r.insertCell().textContent = d.measure;
+                var src = r.insertCell();
+                var a = document.createElement('a'); a.href = d.source.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+                a.textContent = d.population + ', ' + d.years;
+                src.appendChild(a);
+            });
+            setText('lp-colhead', marker == null ? 'Lowest → highest group' : 'Your group (' + marker + ' partners)');
+            setText('lp-prevhead', marker == null ? 'Prevalence' : 'Prevalence (95% CI)');
+        }
+        if (partIn) {
+            partIn.addEventListener('input', function () {
+                var raw = partIn.value.trim();
+                if (raw === '') { marker = null; partIn.removeAttribute('aria-invalid'); setText('lp-partners-error', ''); }
+                else {
+                    var v = readWhole(partIn, 0, 100000, 'Enter a whole number, 0 or higher.');
+                    marker = v;
+                }
+                renderRows(); drawLp();
+            });
+            var lpForm = $('#lp-form');
+            if (lpForm) lpForm.addEventListener('submit', function (e) { e.preventDefault(); });
+        }
+        var lpToggle = $('#lp-scale');
+        if (lpToggle) bindScaleToggle(lpToggle, function (log) { useLog = log; drawLp(); });
+        var lpLegend = $('#lp-legend');
+        if (lpLegend) buildLegend(lpLegend, series());
+
+        var others = $('#lp-others');
+        if (others && D.overallOnly) {
+            D.overallOnly.forEach(function (o) {
+                var li = document.createElement('li');
+                var strong = document.createElement('strong'); strong.textContent = o.name + ': ' + pctFmt(o.v);
+                li.appendChild(strong);
+                li.appendChild(document.createTextNode(' (95% CI ' + o.ci[0] + '–' + o.ci[1] + '), ' + o.measure.toLowerCase() +
+                    ', ' + o.population.toLowerCase() + ', ' + o.years + '. ' + o.note + ' '));
+                var a = document.createElement('a'); a.href = o.source.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'Source';
+                li.appendChild(a);
+                others.appendChild(li);
+            });
+        }
+        renderRows(); drawLp();
+
+        /* ---- Chart 2: exposure explorer ---- */
+        var exp = $('#exp-form');
+        if (!exp) { root.addEventListener('resize', drawLp); return; }
+        var els = { sex: $('#exp-sex'), n: $('#exp-n'), k: $('#exp-k'), prot: $('#exp-prot') };
+        var expLog = true;
+
+        // Chance of infection from ONE new partner, for one infection.
+        function perPartner(t, fromMen, k, prot) {
+            if (t.mode === 'acquire') {
+                var a = fromMen ? t.perPartner.fromMen : t.perPartner.fromWomen;
+                return a == null ? null : (a / 100) * (1 - prot);
+            }
+            var q = (fromMen ? t.q.men : t.q.women) / 100;
+            if (t.mode === 'partner') {
+                var beta = (fromMen ? t.perPartner.fromMen : t.perPartner.fromWomen) / 100;
+                return q * beta * (1 - prot);
+            }
+            var tau = (fromMen ? t.perAct.fromMen : t.perAct.fromWomen) / 10000 * (1 - prot);
+            return q * (1 - Math.pow(1 - tau, k));
+        }
+        function total(p, n) { return 1 - Math.pow(1 - p, n); }
 
         function runExplorer() {
-            var q = readNumber(els.q, 0, 100, 'Enter 0–100.'),
-                tau = readNumber(els.tau, 0, 100, 'Enter 0–100.'),
-                k = readWhole(els.k, 1, 1000, 'Enter a whole number from 1 to 1000.'),
-                prot = readNumber(els.prot, 0, 100, 'Enter 0–100.'),
-                n = readWhole(els.n, 0, 500, 'Enter a whole number from 0 to 500.');
-            if ([q, tau, k, prot, n].some(function (v) { return v === null; })) {
-                setText('exp-total', '–'); setText('exp-per', '–'); return;
-            }
-            q /= 100; tau /= 100; prot /= 100;
-            var r = risk(q, tau, k, prot, n);
-            setText('exp-total', (r.total * 100).toFixed(1) + '%');
-            setText('exp-per', (r.perPartner * 100).toFixed(2) + '%');
+            var fromMen = els.sex.value === 'men';
+            var n = readWhole(els.n, 0, 500, 'Enter a whole number from 0 to 500.');
+            var k = readWhole(els.k, 1, 1000, 'Enter a whole number from 1 to 1000.');
+            var prot = readNumber(els.prot, 0, 100, 'Enter 0–100.');
+            var tiles = $('#exp-tiles');
+            if ([n, k, prot].some(function (v) { return v === null; })) return;
+            prot /= 100;
 
-            var xmax = Math.max(10, Math.min(100, n)), xs = [], asEntered = [], none = [];
-            for (var i = 0; i <= xmax; i++) {
-                xs.push(i);
-                asEntered.push(risk(q, tau, k, prot, i).total * 100);
-                none.push(risk(q, tau, k, 0, i).total * 100);
-            }
-            var series = [{ name: 'As entered', color: '#ffb454', data: asEntered }];
-            if (prot > 0) series.unshift({ name: 'No protection', color: '#5b9dff', data: none, dash: [5, 4] });
-            var canvas = $('#exp-chart');
-            if (canvas && root.BCMCharts) {
-                root.BCMCharts.line(canvas, {
-                    series: series, xValues: xs, yMin: 0, yMax: 100,
-                    yFormat: function (v) { return Math.round(v) + '%'; },
-                    xLabel: 'Number of new partners', yLabel: 'Chance of ≥1 infection'
+            var xmax = Math.max(10, Math.min(100, n)), xs = [], ser = [], skipped = [];
+            for (var i = 1; i <= xmax; i++) xs.push(i);
+            tiles.replaceChildren();
+            D.transmission.forEach(function (t) {
+                var p = perPartner(t, fromMen, k, prot);
+                var tile = document.createElement('div'); tile.className = 'stat';
+                var lab = document.createElement('p'); lab.className = 'stat-label'; lab.textContent = t.name;
+                var val = document.createElement('p'); val.className = 'stat-value';
+                var note = document.createElement('p'); note.className = 'stat-note';
+                tile.appendChild(lab); tile.appendChild(val); tile.appendChild(note);
+                if (p == null) {
+                    val.textContent = 'No data'; note.textContent = 'No sourced figure for this direction.';
+                    skipped.push(t.name);
+                } else {
+                    val.textContent = pctFmt(total(p, n) * 100);
+                    note.textContent = pctFmt(p * 100) + ' per partner';
+                    ser.push({ name: t.name, color: t.color, data: xs.map(function (x) { return total(p, x) * 100; }) });
+                }
+                tile.style.borderTop = '3px solid ' + t.color;
+                tiles.appendChild(tile);
+            });
+            setText('exp-skipped', skipped.length ? skipped.join(', ') + ': no sourced estimate for partners who are women, so not charted.' : '');
+            var c2 = $('#exp-chart');
+            if (c2 && root.BCMCharts) {
+                root.BCMCharts.line(c2, {
+                    series: ser, xValues: xs, legend: false,
+                    log: expLog, yMin: expLog ? 0.001 : 0, yMax: 100, yFormat: axisFmt,
+                    xLabel: 'Number of new partners', yLabel: 'Chance of ≥1 infection', xTicks: true
                 });
             }
+            var lg = $('#exp-legend');
+            if (lg) buildLegend(lg, ser);
         }
         exp.addEventListener('input', runExplorer);
+        exp.addEventListener('change', runExplorer);
         exp.addEventListener('submit', function (e) { e.preventDefault(); runExplorer(); });
-        root.addEventListener('resize', runExplorer);
+        var expToggle = $('#exp-scale');
+        if (expToggle) bindScaleToggle(expToggle, function (log) { expLog = log; runExplorer(); });
+
+        var srcList = $('#exp-sources');
+        if (srcList) {
+            D.transmission.forEach(function (t) {
+                var li = document.createElement('li');
+                var s = document.createElement('strong'); s.textContent = t.name + ': ';
+                li.appendChild(s); li.appendChild(document.createTextNode(t.detail + ' '));
+                t.sources.forEach(function (src, i) {
+                    var a = document.createElement('a'); a.href = src.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+                    a.textContent = src.title;
+                    if (i) li.appendChild(document.createTextNode('; '));
+                    li.appendChild(a);
+                });
+                srcList.appendChild(li);
+            });
+        }
+        root.addEventListener('resize', function () { drawLp(); runExplorer(); });
         runExplorer();
     });
 
     /* ---------- boot ---------- */
     function boot() {
         initNav();
-        initAdultNotice();
+        clearOldAdultFlag();
         var name = document.body.getAttribute('data-page');
         if (name && typeof pages[name] === 'function') pages[name]();
     }

@@ -4,10 +4,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Body Count Matters | Data, not dogma</title>
+    <title>Body Count Matters | Think for yourself</title>
     <meta name="description"
-        content="An adults-only, data-driven exploration of how partner counts do and do not relate to health, relationships and society, with an interactive evolutionary-game simulation.">
-    <meta property="og:title" content="Body Count Matters: data, not dogma">
+        content="A data-driven exploration of how partner counts do and do not relate to health, relationships and society, with an interactive evolutionary-game simulation.">
+    <meta property="og:title" content="Body Count Matters: Think for yourself.">
     <meta property="og:description"
         content="Run an interactive mating-strategies simulation and explore published statistics on partner counts and health.">
     <meta property="og:type" content="website">
@@ -42,19 +42,17 @@
         </div>
     </header>
 
+    <p class="audience-note"><span class="container">Educational content intended for adults. Not medical advice.</span></p>
+
     <main id="main">
 
         <section class="hero">
             <div class="container">
-                <p class="eyebrow">Data, not dogma</p>
+                <p class="eyebrow">Think for yourself.</p>
                 <h1>How much do partner counts actually matter?</h1>
-                <p class="lead">An objective, adults-only look at where partner history changes the numbers (like
+                <p class="lead">An objective look at where partner history changes the numbers (like
                     infection exposure), where it barely does, and what evolutionary game theory says about the
-                    trade-offs. No sermons. Change the assumptions and see what follows.</p>
-                <div class="actions">
-                    <a class="btn" href="#sim">Run the simulation</a>
-                    <a class="btn btn-secondary" href="#explore">Browse the data</a>
-                </div>
+                    trade-offs. Mix up the assumptions and see what happens.</p>
             </div>
         </section>
 
@@ -64,16 +62,8 @@
                 <div class="section-head">
                     <p class="eyebrow">Interactive</p>
                     <h2 id="sim-title">Mating strategies automaton</h2>
-                    <p class="muted">Agents on a wrap-around grid follow one of two inherited strategies. Bonders
-                        form long-term, investing pairs. High-turnover agents seek many short-term contacts. An
-                        infection spreads through contacts and affects fertility and survival. Watch which strategy
-                        earns more surviving offspring as you change the rules.</p>
-                </div>
-
-                <div class="callout callout-warn">
-                    <p><strong>A toy model, not a prediction.</strong> Every outcome here follows from the
-                        parameters you set. The defaults were chosen so that both strategies and the infection
-                        persist long enough to watch. They are <strong>not</strong> measurements of real people.</p>
+                    <p class="muted"><span class="ink-bonder">Bonders</span> pair up.
+                        <span class="ink-seeker">Flitters</span> play the field. Watch which leaves more survivors.</p>
                 </div>
 
                 <noscript>
@@ -82,22 +72,37 @@
                 </noscript>
 
                 <div class="sim">
-                    <aside class="sim-controls" aria-label="Simulation parameters">
-                        <h3>Parameters</h3>
-                        <div id="sim-controls"></div>
-                    </aside>
-
                     <div class="sim-main">
                         <div class="sim-toolbar">
                             <button class="btn" type="button" id="sim-play" aria-pressed="true">Pause</button>
                             <button class="btn btn-secondary" type="button" id="sim-step">Step</button>
                             <button class="btn btn-secondary" type="button" id="sim-reset">Reset</button>
-                            <button class="btn btn-secondary" type="button" id="sim-newseed">New random world</button>
-                            <select id="sim-preset" aria-label="Scenario"></select>
-                            <button class="btn btn-secondary" type="button" id="sim-share">Copy share link</button>
+                            <button class="btn btn-secondary" type="button" id="sim-newseed">New World</button>
+                            <select id="sim-preset" aria-label="Try a scenario"></select>
                         </div>
 
-                        <div class="sim-toolbar">
+                        <div class="sim-canvas-wrap">
+                            <canvas id="sim-canvas" width="600" height="600" role="img"
+                                aria-label="Grid of agents. Blue squares are bonders, orange squares are flitters, red centres mark infection. Summary statistics and charts appear below."></canvas>
+                        </div>
+                        <ul class="legend" aria-label="Legend">
+                            <li><span class="swatch swatch-bonder"></span> Bonder</li>
+                            <li><span class="swatch swatch-seeker"></span> Flitter</li>
+                            <li><span class="swatch swatch-infected"></span> Infected (center)</li>
+                            <li>Small square = not an adult</li>
+                        </ul>
+                        <p class="hint sim-tip">Tap the grid to interfere, or try a scenario from the menu above.</p>
+                        <p id="sim-status" class="hint" role="status"></p>
+
+                        <div class="sim-toolbar sim-toolbar-sub">
+                            <div class="tool-group">
+                                <label for="sim-tool" class="small muted">Click</label>
+                                <select id="sim-tool" style="min-height:40px">
+                                    <option value="infect">infects an agent</option>
+                                    <option value="bonders">converts nearby to bonders</option>
+                                    <option value="seekers">converts nearby to flitters</option>
+                                </select>
+                            </div>
                             <div class="tool-group">
                                 <label for="sim-speed" class="small muted">Speed</label>
                                 <input type="range" id="sim-speed" min="2" max="240" step="2" value="30" style="width:140px">
@@ -105,44 +110,30 @@
                             </div>
                             <div class="tool-group">
                                 <label for="sim-seed" class="small muted">Seed</label>
-                                <input type="number" id="sim-seed" min="0" step="1" style="width:130px;min-height:40px">
+                                <input type="number" id="sim-seed" min="0" step="1" style="width:140px;min-height:40px">
                             </div>
-                            <div class="tool-group">
-                                <label for="sim-tool" class="small muted">Click on grid</label>
-                                <select id="sim-tool" style="min-height:40px">
-                                    <option value="infect">Infect an agent</option>
-                                    <option value="bonders">Convert nearby to bonders</option>
-                                    <option value="seekers">Convert nearby to high-turnover</option>
-                                </select>
-                            </div>
+                            <button class="btn btn-secondary" type="button" id="sim-share">Copy share link</button>
                         </div>
-
-                        <div class="sim-canvas-wrap">
-                            <canvas id="sim-canvas" width="600" height="600" role="img"
-                                aria-label="Grid of agents. Blue squares are bonders, orange squares are high-turnover agents, red centres mark infection. Summary statistics and charts appear below."></canvas>
-                        </div>
-                        <ul class="legend" aria-label="Legend">
-                            <li><span class="swatch swatch-bonder"></span> Bonder</li>
-                            <li><span class="swatch swatch-seeker"></span> High-turnover</li>
-                            <li><span class="swatch swatch-infected"></span> Infected (centre dot)</li>
-                            <li>Smaller square = not yet adult</li>
-                        </ul>
-                        <p id="sim-status" class="hint" role="status"></p>
 
                         <div class="stats" id="sim-stats" aria-label="Current statistics"></div>
 
                         <div class="chart-grid">
                             <div class="chart-card"><h4>Population by strategy</h4><canvas id="chart-pop" role="img" aria-label="Line chart of population by strategy over time"></canvas></div>
-                            <div class="chart-card"><h4>Strategy fitness (offspring credit per agent, smoothed)</h4><canvas id="chart-fit" role="img" aria-label="Line chart of offspring credit per agent for each strategy"></canvas></div>
                             <div class="chart-card"><h4>Infection prevalence</h4><canvas id="chart-sti" role="img" aria-label="Line chart of infection prevalence overall and by strategy"></canvas></div>
+                            <div class="chart-card"><h4>Strategy fitness (offspring credit per agent, smoothed)</h4><canvas id="chart-fit" role="img" aria-label="Line chart of offspring credit per agent for each strategy"></canvas></div>
+                            <div class="chart-card"><h4>Strategy penalty (deaths per agent, smoothed)</h4><canvas id="chart-pen" role="img" aria-label="Line chart of deaths per agent for each strategy"></canvas></div>
                         </div>
 
                         <details style="margin-top:16px">
                             <summary>How the model works, and what it leaves out</summary>
                             <div class="details-body stack">
+                                <p>Agents on a wrap-around grid follow one of two inherited strategies. Bonders
+                                    form long-term, investing pairs. Flitters seek many short-term contacts. An
+                                    infection spreads through contacts and affects fertility and survival. Watch
+                                    which strategy earns more surviving offspring as you change the rules.</p>
                                 <p><strong>Each tick:</strong> adults move, look for partners within a small radius,
                                     and have contacts. Bonders pair with other unpaired adults, and may be fooled by
-                                    a high-turnover suitor unless they screen well. High-turnover agents make several
+                                    a flitter suitor unless they screen well. Flitters make several
                                     contact attempts per tick, including toward bonded agents who sometimes accept.
                                     Each contact can transmit infection and can cause conception.</p>
                                 <p><strong>Costs and benefits:</strong> children cost energy. If the mother has a
@@ -151,7 +142,11 @@
                                     can lower fertility and survival.</p>
                                 <p><strong>Fitness</strong> here means surviving children credited to each strategy's
                                     agents, per agent, per tick. When the two lines meet, neither strategy is gaining
-                                    on the other.</p>
+                                    on the other. Each child counts once for each parent, so a single birth adds two credits.</p>
+                                <p><strong>Penalty</strong> is the other side of the ledger: deaths among each
+                                    strategy's agents (from starvation, old age, background risk or infection), per
+                                    agent, per tick. A strategy can lead on fitness and still lose ground if its
+                                    penalty is higher.</p>
                                 <p><strong>Left out:</strong> culture, choice beyond screening, age-mixed pairing,
                                     sex-specific strategies, treatment, immunity, same-sex relationships, and nearly
                                     everything that makes real relationships what they are. Results are about the
@@ -161,6 +156,17 @@
                             </div>
                         </details>
                     </div>
+                    <aside class="sim-controls" aria-label="Simulation parameters">
+                        <h3>Parameters</h3>
+                        <p class="hint" style="margin-bottom:10px">Open a group to change the rules. Most changes apply
+                            live while the simulation runs.</p>
+                        <div id="sim-controls"></div>
+                    </aside>
+                </div>
+                <div class="callout callout-warn">
+                    <p><strong>It's a model.</strong> Every outcome here follows from the
+                        parameters you set. The current defaults are to show both strategies and infections
+                        long enough to watch. They are <strong>not</strong> measurements of real people.</p>
                 </div>
             </div>
         </section>

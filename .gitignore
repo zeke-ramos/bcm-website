@@ -416,3 +416,6 @@ FodyWeavers.xsd
 *.msix
 *.msm
 *.msp
+
+# Claude working files (screenshots, drafts); never part of the site
+Claude outputs/

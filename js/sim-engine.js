@@ -54,14 +54,14 @@
           help: 'How strongly nearby neighbours reduce each agent\'s income. Keeps the population from growing forever.' },
 
         // Strategies
-        { key: 'seekerShare', group: 'Strategies', label: 'Starting share of high-turnover agents', min: 0, max: 1, step: 0.05, def: 0.3, resetOnly: true,
-          help: 'Fraction of the starting population using the high-turnover strategy.' },
+        { key: 'seekerShare', group: 'Strategies', label: 'Starting share of flitters', min: 0, max: 1, step: 0.05, def: 0.3, resetOnly: true,
+          help: 'Fraction of the starting population using the flitter (high-turnover) strategy.' },
         { key: 'mutationRate', group: 'Strategies', label: 'Strategy mutation rate', min: 0, max: 0.2, step: 0.005, def: 0.02,
           help: 'Chance a newborn gets the other strategy.' },
         { key: 'screening', group: 'Strategies', label: 'Bonder screening skill', min: 0, max: 1, step: 0.05, def: 0.5,
-          help: 'Chance a bonder correctly turns down a high-turnover suitor. Screening costs energy.' },
-        { key: 'seekerContacts', group: 'Strategies', label: 'High-turnover contact attempts per tick', min: 0, max: 6, step: 1, def: 3,
-          help: 'How many partners a high-turnover agent tries to meet each tick.' },
+          help: 'Chance a bonder correctly turns down a flitter suitor. Screening costs energy.' },
+        { key: 'seekerContacts', group: 'Strategies', label: 'Flitter contact attempts per tick', min: 0, max: 6, step: 1, def: 3,
+          help: 'How many partners a flitter tries to meet each tick.' },
         { key: 'pairProb', group: 'Strategies', label: 'Pair-bonding attempt rate', min: 0, max: 1, step: 0.05, def: 0.5,
           help: 'Chance an unpaired bonder looks for a partner each tick.' },
         { key: 'breakupRate', group: 'Strategies', label: 'Bond breakup rate (per tick)', min: 0, max: 0.2, step: 0.005, def: 0.01,
@@ -69,7 +69,7 @@
         { key: 'extraPairRate', group: 'Strategies', label: 'Outside-contact rate for bonded agents', min: 0, max: 0.3, step: 0.005, def: 0.02,
           help: 'Chance a bonded agent has a contact outside the bond each tick.' },
         { key: 'bondedReceptivity', group: 'Strategies', label: 'Bonded agents\' receptivity to outside advances', min: 0, max: 1, step: 0.01, def: 0.5,
-          help: 'Chance a bonded agent accepts an advance from a high-turnover agent. 0 = never.' },
+          help: 'Chance a bonded agent accepts an advance from a flitter. 0 = never.' },
 
         // STI
         { key: 'initialInfection', group: 'Infection', label: 'Starting prevalence', min: 0, max: 0.5, step: 0.01, def: 0.08, resetOnly: true,
@@ -102,13 +102,13 @@
           help: 'Chance a child survives to independence when only the mother invests.' },
 
         // Advanced
-        { key: 'seekerMobility', group: 'Advanced', label: 'High-turnover movement chance', min: 0, max: 1, step: 0.05, def: 0.9 },
+        { key: 'seekerMobility', group: 'Advanced', label: 'Flitter movement chance', min: 0, max: 1, step: 0.05, def: 0.9 },
         { key: 'moveProb', group: 'Advanced', label: 'Unpaired bonder movement chance', min: 0, max: 1, step: 0.05, def: 0.5 },
         { key: 'searchRadius', group: 'Advanced', label: 'Meeting radius (cells)', min: 1, max: 3, step: 1, def: 2 },
         { key: 'contactRate', group: 'Advanced', label: 'Contact chance inside a bond (per tick)', min: 0, max: 1, step: 0.05, def: 0.6 },
-        { key: 'seekerStay', group: 'Advanced', label: 'Ticks a high-turnover agent stays in a bond', min: 1, max: 10, step: 1, def: 2 },
+        { key: 'seekerStay', group: 'Advanced', label: 'Ticks a flitter stays in a bond', min: 1, max: 10, step: 1, def: 2 },
         { key: 'screeningCost', group: 'Advanced', label: 'Energy cost of screening', min: 0, max: 1, step: 0.05, def: 0.15 },
-        { key: 'matingEffort', group: 'Advanced', label: 'Energy cost per contact attempt (high-turnover)', min: 0, max: 1, step: 0.05, def: 0.1 },
+        { key: 'matingEffort', group: 'Advanced', label: 'Energy cost per contact attempt (flitters)', min: 0, max: 1, step: 0.05, def: 0.1 },
         { key: 'income', group: 'Advanced', label: 'Income per tick', min: 0.5, max: 2, step: 0.05, def: 1.0 },
         { key: 'upkeep', group: 'Advanced', label: 'Upkeep per tick', min: 0.1, max: 1.5, step: 0.05, def: 0.6 },
         { key: 'energyCap', group: 'Advanced', label: 'Energy cap', min: 5, max: 50, step: 1, def: 20 },
@@ -472,6 +472,7 @@
         a.alive = false;
         this.grid[a.y * this.width + a.x] = null;
         this._c.deaths[cause]++;
+        this._c.deathsBy[a.strat]++;
         if (this._has('death')) this._emit('death', { agent: a, cause: cause });
     };
 
@@ -496,13 +497,13 @@
     // ---------- statistics ----------
 
     P._newCounters = function () {
-        return { births: 0, newInf: 0, bonds: 0, breakups: 0, credit: [0, 0],
+        return { births: 0, newInf: 0, bonds: 0, breakups: 0, credit: [0, 0], deathsBy: [0, 0],
                  deaths: { starvation: 0, old_age: 0, background: 0, disease: 0 } };
     };
 
     P._newHistory = function () {
         return { tick: [], population: [], bonder: [], seeker: [], prevalence: [], prevBonder: [], prevSeeker: [],
-                 fitBonder: [], fitSeeker: [], births: [], newInfections: [] };
+                 fitBonder: [], fitSeeker: [], penBonder: [], penSeeker: [], births: [], deaths: [], newInfections: [] };
     };
 
     P._record = function () {
@@ -515,7 +516,7 @@
             if (a.partner) bonded++;
             if (a.sex === FEMALE) females++;
         }
-        function fin(t, credit) {
+        function fin(t, credit, died) {
             return {
                 n: t.n,
                 infected: t.inf,
@@ -523,7 +524,9 @@
                 meanEnergy: t.n ? t.energy / t.n : 0,
                 meanPartners: t.n ? t.partners / t.n : 0,
                 meanOffspring: t.n ? t.offspring / t.n : 0,
-                perCapitaCredit: t.n ? credit / t.n : 0
+                perCapitaCredit: t.n ? credit / t.n : 0,
+                deaths: died,
+                perCapitaPenalty: t.n ? died / t.n : 0
             };
         }
         var pop = this.agents.length, infected = by[0].inf + by[1].inf;
@@ -532,8 +535,8 @@
             tick: this.tick,
             generation: Math.floor(this.tick / this.params.generationLength),
             population: pop,
-            bonder: fin(by[0], c.credit[BONDER]),
-            seeker: fin(by[1], c.credit[SEEKER]),
+            bonder: fin(by[0], c.credit[BONDER], c.deathsBy[BONDER]),
+            seeker: fin(by[1], c.credit[SEEKER], c.deathsBy[SEEKER]),
             infected: infected,
             prevalence: pop ? infected / pop : 0,
             bondedShare: pop ? bonded / pop : 0,
@@ -542,7 +545,8 @@
             newInfections: c.newInf,
             bondsFormed: c.bonds,
             breakups: c.breakups,
-            deaths: Object.assign({}, c.deaths)
+            deaths: Object.assign({}, c.deaths),   // by cause
+            deathsTotal: c.deathsBy[BONDER] + c.deathsBy[SEEKER]
         };
 
         var h = this.history, S = this.stats;
@@ -550,7 +554,8 @@
         h.bonder.push(S.bonder.n); h.seeker.push(S.seeker.n);
         h.prevalence.push(S.prevalence); h.prevBonder.push(S.bonder.prevalence); h.prevSeeker.push(S.seeker.prevalence);
         h.fitBonder.push(S.bonder.perCapitaCredit); h.fitSeeker.push(S.seeker.perCapitaCredit);
-        h.births.push(S.births); h.newInfections.push(S.newInfections);
+        h.penBonder.push(S.bonder.perCapitaPenalty); h.penSeeker.push(S.seeker.perCapitaPenalty);
+        h.births.push(S.births); h.deaths.push(S.deathsTotal); h.newInfections.push(S.newInfections);
         if (h.tick.length > 4000) {
             for (var k in h) h[k].splice(0, 500);
         }
@@ -632,7 +637,9 @@
                 seekerShare: tb + ts ? ts / (tb + ts) : 0,
                 prevalence: avg(h.prevalence),
                 fitBonder: avg(h.fitBonder),
-                fitSeeker: avg(h.fitSeeker)
+                fitSeeker: avg(h.fitSeeker),
+                penBonder: avg(h.penBonder),
+                penSeeker: avg(h.penSeeker)
             }
         };
     }

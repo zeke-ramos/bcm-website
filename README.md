@@ -17,12 +17,12 @@ Use a server rather than opening files directly, so relative paths and `localSto
 ```
 index.html              Hub: hero, simulation, links, balanced-view section, merch/affiliate placeholders
 css/styles.css          Design system: tokens (:root), layout, components, simulation layout
-js/app.js               Shell: nav, 18+ notice, URL-state helper, page registry, prevalence page logic
+js/app.js               Shell: nav, audience banner cleanup, URL-state helper, page registry, prevalence page logic
 js/sim-engine.js        Agent-based simulation engine (no DOM; works in browser and Node)
 js/sim-ui.js            Binds the engine to the home page (controls, canvas, charts, share link)
-js/charts.js            Dependency-free canvas line/bar charts
+js/charts.js            Dependency-free canvas line/bar/step charts (log scale supported)
 js/data.js              Sourced datasets only (see rules at top of file)
-pages/prevalence.html   HSV-2 lookup (CDC/NHANES) + exposure explorer
+pages/prevalence.html   Multi-STI prevalence by lifetime partners + multi-STI exposure explorer
 pages/psychology.html   Scaffold: no statistics until sourced
 pages/demographics.html Scaffold: no statistics until sourced
 privacy.html            Your existing Privacy Policy (not part of this bundle)
@@ -58,14 +58,14 @@ BCMSim.runHeadless(params, ticks, seed);   // returns final + tail-averaged stat
 
 ### Model summary
 
-Two inherited strategies (bonder, high-turnover) on a wrap-around grid. Contacts can transmit infection (SIS dynamics) and cause conception. Children cost energy, shared with an investing bonded partner, and survive more often with that investment. Crowding limits growth. Infection lowers fertility and survival. Strategy is inherited from a random parent with mutation. Fitness is surviving children credited per agent.
+Two inherited strategies (bonder, flitter; the code calls flitters `SEEKER`) on a wrap-around grid. Contacts can transmit infection (SIS dynamics) and cause conception. Children cost energy, shared with an investing bonded partner, and survive more often with that investment. Crowding limits growth. Infection lowers fertility and survival. Strategy is inherited from a random parent with mutation. Fitness is surviving children credited per agent (each child credits both parents). Penalty is deaths per agent per tick, by strategy (`stats.bonder.perCapitaPenalty`, `history.penBonder`/`penSeeker`; `stats.deathsTotal` for the tick's total, `stats.deaths` by cause).
 
 ### Calibration note
 
 Defaults were chosen **so that both strategies and the infection persist long enough to watch**, not to match real-world data. Test runs showed:
 
 - With a large survival benefit from a second parent, bonders win.
-- With no such benefit, high-turnover agents coexist or win.
+- With no such benefit, flitters coexist or win.
 - Most settings in between settle at a mixed equilibrium where the two strategies' fitness roughly equalises.
 
 Treat any conclusion as conditional on the assumptions shown in the parameter panel.
@@ -74,8 +74,8 @@ Treat any conclusion as conditional on the assumptions shown in the parameter pa
 
 | Page | Status |
 |---|---|
-| Prevalence: HSV-2 by partners/age | Sourced (CDC MMWR 2010, NHANES 2005-2008) |
-| Prevalence: exposure explorer | Formula only; default inputs are arbitrary examples |
+| Prevalence: STIs by lifetime partners | Sourced: HSV-2, HPV (women/men), chlamydia, trichomoniasis, M. genitalium, HIV; plus overall-only HSV-1, syphilis, gonorrhea. Each uses its source's own partner bins. All figures double-checked Dec 3, 2026. |
+| Prevalence: exposure explorer | Sourced transmission figures for HPV, chlamydia, HSV-2, HIV (see `transmission` in `js/data.js`) |
 | Psychology | Draft framing, citations pending |
 | Demographics | Scaffold, no data |
 
@@ -83,8 +83,8 @@ Add numbers to `js/data.js` only after checking them against the cited source.
 
 ## Before going live
 
-1. Update `privacy.html`: the chart library is now local (remove the jsDelivr paragraph), and add that the site stores an "18+ confirmed" flag in local storage. Share links put simulation settings in the URL fragment (never sent to a server).
-2. Add a contact email to the privacy policy.
+1. ~~Update `privacy.html` for local charts and URL-fragment share links~~ (done Dec 3, 2026). The blocking 18+ dialog was replaced with a static audience banner (`.audience-note`) on each page; `app.js` clears the old `bcm.adult` flag.
+2. ~~Add a contact email to the privacy policy~~ (info@bodycountmatters.org).
 3. Add citations to the Psychology page before presenting it as research.
 4. If you add ads or affiliate links, add disclosures and a consent flow where required (EU/UK).
-5. The 18+ dialog is a notice, not age verification.
+5. The audience banner is a notice, not age verification.

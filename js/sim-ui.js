@@ -13,7 +13,7 @@
     }
 
     var COLORS = { bonder: '#5b9dff', seeker: '#ffb454', infected: '#ff5d73', bg: '#05080a' };
-    var GROUP_ORDER = ['Strategies', 'Infection', 'Reproduction', 'World', 'Advanced'];
+    var GROUP_ORDER = ['World', 'Strategies', 'Infection', 'Reproduction', 'Advanced'];
     var HISTORY_WINDOW = 600;
 
     function smooth(arr, w) {
@@ -62,7 +62,6 @@
                 var metas = Sim.PARAM_META.filter(function (m) { return m.group === group; });
                 if (!metas.length) return;
                 var det = document.createElement('details');
-                if (group === 'Strategies' || group === 'Infection') det.open = true;
                 var sum = document.createElement('summary'); sum.textContent = group; det.appendChild(sum);
                 var body = document.createElement('div'); body.className = 'details-body'; det.appendChild(body);
 
@@ -154,8 +153,8 @@
 
         function buildStats() {
             var tiles = [
-                ['tick', 'Tick'], ['gen', 'Generation'], ['pop', 'Population'], ['sshare', 'High-turnover share'],
-                ['prev', 'Infection prevalence'], ['bonded', 'Agents in a bond'], ['births', 'Births (this tick)']
+                ['tick', 'Tick'], ['gen', 'Generation'], ['pop', 'Population'], ['sshare', 'Flitter share'],
+                ['prev', 'Infection prevalence'], ['bonded', 'Bonded agents'], ['births', 'Births this tick'], ['deaths', 'Deaths this tick']
             ];
             statsHost.replaceChildren();
             tiles.forEach(function (t) {
@@ -175,6 +174,7 @@
             BCM.setText('st-prev', pct(s.prevalence, 1));
             BCM.setText('st-bonded', pct(s.bondedShare));
             BCM.setText('st-births', s.births);
+            BCM.setText('st-deaths', s.deathsTotal);
         }
 
         function drawCharts() {
@@ -183,14 +183,14 @@
                 xValues: xs, xLabel: 'Tick', yLabel: 'Agents',
                 series: [
                     { name: 'Bonders', color: COLORS.bonder, data: tail(h.bonder) },
-                    { name: 'High-turnover', color: COLORS.seeker, data: tail(h.seeker) }
+                    { name: 'Flitters', color: COLORS.seeker, data: tail(h.seeker) }
                 ]
             });
             root.BCMCharts.line(BCM.$('#chart-fit'), {
-                xValues: xs, xLabel: 'Tick', yLabel: 'Offspring credit / agent', yFormat: function (v) { return v.toFixed(2); },
+                xValues: xs, xLabel: 'Tick', yLabel: 'Offspring credit per agent', yFormat: function (v) { return v.toFixed(2); },
                 series: [
                     { name: 'Bonders', color: COLORS.bonder, data: tail(smooth(h.fitBonder, w)) },
-                    { name: 'High-turnover', color: COLORS.seeker, data: tail(smooth(h.fitSeeker, w)) }
+                    { name: 'Flitters', color: COLORS.seeker, data: tail(smooth(h.fitSeeker, w)) }
                 ]
             });
             root.BCMCharts.line(BCM.$('#chart-sti'), {
@@ -199,7 +199,14 @@
                 series: [
                     { name: 'All', color: '#e8edf0', data: tail(h.prevalence) },
                     { name: 'Bonders', color: COLORS.bonder, data: tail(h.prevBonder) },
-                    { name: 'High-turnover', color: COLORS.seeker, data: tail(h.prevSeeker) }
+                    { name: 'Flitters', color: COLORS.seeker, data: tail(h.prevSeeker) }
+                ]
+            });
+            root.BCMCharts.line(BCM.$('#chart-pen'), {
+                xValues: xs, xLabel: 'Tick', yLabel: 'Deaths per agent', yFormat: function (v) { return v.toFixed(3); },
+                series: [
+                    { name: 'Bonders', color: COLORS.bonder, data: tail(smooth(h.penBonder, w)) },
+                    { name: 'Flitters', color: COLORS.seeker, data: tail(smooth(h.penSeeker, w)) }
                 ]
             });
         }
@@ -230,7 +237,7 @@
         }
         sim.on('extinct', announce);
         sim.on('fixation', function (d) {
-            statusEl.textContent = (d.winner === 'bonder' ? 'High-turnover agents' : 'Bonders') +
+            statusEl.textContent = (d.winner === 'bonder' ? 'Flitters' : 'Bonders') +
                 ' have died out. Mutation may bring them back.';
         });
 
