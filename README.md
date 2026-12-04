@@ -23,7 +23,7 @@ js/sim-ui.js            Binds the engine to the home page (controls, canvas, cha
 js/charts.js            Dependency-free canvas line/bar/step charts (log scale supported)
 js/data.js              Sourced datasets only (see rules at top of file)
 pages/prevalence.html   Multi-STI prevalence by lifetime partners + multi-STI exposure explorer
-pages/psychology.html   Scaffold: no statistics until sourced
+pages/psychology.html   "Myth or data?" claims quiz (js/claims.js data, js/psych.js UI)
 pages/demographics.html Scaffold: no statistics until sourced
 privacy.html            Your existing Privacy Policy (not part of this bundle)
 ```
@@ -76,7 +76,7 @@ Treat any conclusion as conditional on the assumptions shown in the parameter pa
 |---|---|
 | Prevalence: STIs by lifetime partners | Sourced: HSV-2, HPV (women/men), chlamydia, trichomoniasis, M. genitalium, HIV; plus overall-only HSV-1, syphilis, gonorrhea. Each uses its source's own partner bins. All figures double-checked Dec 3, 2026. |
 | Prevalence: exposure explorer | Sourced transmission figures for HPV, chlamydia, HSV-2, HIV (see `transmission` in `js/data.js`) |
-| Psychology | Draft framing, citations pending |
+| Psychology | Claims quiz live: 28 sourced claims, 7 each for straight, gay & lesbian, bi, and non-monogamy (two marked "Not enough research", unscored). Update the "Last reviewed" date in `pages/psychology.html` when claims change. Set `AMAZON_TAG` in `js/psych.js` to turn book links into affiliate links. |
 | Demographics | Scaffold, no data |
 
 Add numbers to `js/data.js` only after checking them against the cited source.
@@ -85,6 +85,6 @@ Add numbers to `js/data.js` only after checking them against the cited source.
 
 1. ~~Update `privacy.html` for local charts and URL-fragment share links~~ (done Dec 3, 2026). The blocking 18+ dialog was replaced with a static audience banner (`.audience-note`) on each page; `app.js` clears the old `bcm.adult` flag.
 2. ~~Add a contact email to the privacy policy~~ (info@bodycountmatters.org).
-3. Add citations to the Psychology page before presenting it as research.
+3. ~~Add citations to the Psychology page~~ (done; every claim links its sources).
 4. If you add ads or affiliate links, add disclosures and a consent flow where required (EU/UK).
 5. The audience banner is a notice, not age verification.
